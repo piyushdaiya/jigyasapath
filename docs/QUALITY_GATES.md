@@ -12,6 +12,8 @@ Before the first application PR merges, replace the bootstrap-only scope and wor
 
 Minimum new-code coverage 80%, locally and in official SonarQube where applicable; target security, reliability and maintainability A, duplication at most 3%, all security hotspots reviewed, no unresolved high/critical risks. Do not lower thresholds, add misleading exclusions or manufacture coverage. Verify the server's actual gate configuration; repository settings and branch protection require owner verification.
 
+Python CI dependency installation must use reviewed, pinned binary wheels (`--only-binary :all:`); missing compatible wheels fail the job rather than silently building source distributions. Binary-only installation does not replace dependency vulnerability review.
+
 Required checks: reproducible dependency installation; Python/JS lint, type and syntax checks; unit, integration and browser tests; secret, dependency and static security scanning; accessibility and visual regression; performance measured against a defined workload. Review scope-appropriate evidence and publish no application until gates and review pass.
 
 ## Evidence
