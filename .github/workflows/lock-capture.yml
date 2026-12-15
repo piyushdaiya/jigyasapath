@@ -1,0 +1,39 @@
+name: R3 wheel lock capture (read only)
+on:
+  push:
+    branches: ['ci/jp-r3-wheel-lock-capture-20261214']
+permissions:
+  contents: read
+jobs:
+  capture:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: '3.12.16'
+      - name: Download only exact previously qualified versions and calculate wheel hashes
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -m pip download --only-binary=:all: --no-deps --dest "$RUNNER_TEMP/jp-wheels" -r requirements-ci.versions.txt
+          python - <<'PY'
+          import hashlib, os
+          from pathlib import Path
+          from pip._vendor.packaging.utils import canonicalize_name, parse_wheel_filename
+          expected = dict(line.split('==') for line in Path('requirements-ci.versions.txt').read_text().splitlines())
+          seen = {}
+          for p in Path(os.environ['RUNNER_TEMP'], 'jp-wheels').glob('*.whl'):
+              name, version, _, _ = parse_wheel_filename(p.name)
+              name = canonicalize_name(name)
+              assert name in expected and str(version) == expected[name] and name not in seen, p.name
+              seen[name] = hashlib.file_digest(p.open('rb'), 'sha256').hexdigest()
+          assert set(seen) == set(expected), (set(expected) - set(seen), set(seen) - set(expected))
+          print('JP_WHEEL_LOCK_BEGIN')
+          for name in sorted(expected):
+              print(f'JP_WHEEL_LOCK {name}=={expected[name]} --hash=sha256:{seen[name]}')
+          print('JP_WHEEL_LOCK_END')
+          PY
