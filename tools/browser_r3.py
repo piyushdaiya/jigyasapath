@@ -72,6 +72,15 @@ def check_baseline(candidate):
         raise RuntimeError('unapproved visual changes: '+', '.join(changes[:12]))
     print('PASS_EXACT_BROWSER_GOLDENS')
 
+def wait_for_controller(page):
+    # CDP evaluation with an explicit function; no in-page string eval under CSP.
+    deadline=time.monotonic()+30
+    while time.monotonic()<deadline:
+        if page.evaluate('() => navigator.serviceWorker.controller !== null'):
+            return
+        time.sleep(.1)
+    raise RuntimeError('service worker did not control page within 30 seconds')
+
 def functional(browser):
     context=browser.new_context(viewport={'width':390,'height':844},service_workers='allow')
     page=context.new_page()
@@ -104,13 +113,17 @@ def functional(browser):
         expect(page.get_by_role('heading',level=1)).to_have_text(NAMES['mr'][SCREENS.index(screen)])
     page.get_by_role('checkbox').check();expect(page.locator('html')).to_have_attribute('data-theme','dark')
     # Initial online navigation is required before a static shell can work offline.
-    page.wait_for_function('navigator.serviceWorker.controller !== null',timeout=30000)
+    wait_for_controller(page)
     context.set_offline(True)
     page.reload();expect(page.get_by_role('heading',level=1)).to_have_text(NAMES['mr'][-1]);expect(page.get_by_role('checkbox')).to_be_checked()
     route(page,'progress','mr');expect(page.locator('.evidence')).to_contain_text('5/5')
     route(page,'ask','mr');click(page,'नमुना प्रश्न');click(page,'विचारा');expect(page.locator('.exchange')).to_have_count(1)
     keys=page.evaluate("async()=>{const all=await caches.keys();const paths=[];for(const key of all.filter(x=>x.startsWith('jp-public-static-'))){for(const request of await (await caches.open(key)).keys()) paths.push(new URL(request.url).pathname)}return paths}")
     assert keys and not any('/api/' in x for x in keys),keys
+    for path in ('welcome.html','welcome'):
+        page.goto(URL+path);expect(page.locator('h1')).to_contain_text('आपल्या भाषेत')
+        page.locator('a.start').click();expect(page.locator('h1')).to_have_text(NAMES['mr'][0])
+    page.goto(URL+'index.html');expect(page.locator('h1')).to_have_text(NAMES['mr'][0])
     context.set_offline(False)
     route(page,'settings','mr');click(page,'नमुना प्रगती रीसेट');click(page,'होय, हटवा')
     route(page,'progress','mr');expect(page.locator('.evidence')).to_contain_text('0/2')

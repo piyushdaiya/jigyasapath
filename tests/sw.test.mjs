@@ -1,3 +1,18 @@
 const {test}=process.env.VITEST?await import('vitest'):await import('node:test');import assert from 'node:assert/strict';import {readFileSync} from 'node:fs';import {runInNewContext} from 'node:vm';
 const source=readFileSync(new URL('../apps/web/public/sw.js',import.meta.url),'utf8');
 test('static allowlist, no API cache, cleanup only own prefix',async()=>{const handlers={};const calls=[];let hit=true;const cache={addAll:async p=>calls.push(['add',...p]),match:async p=>hit?`cached:${p}`:undefined};const self={location:{origin:'https://demo.example'},JP_STATIC:{version:'1',paths:['/','/assets/a.js']},clients:{claim:async()=>calls.push(['claim'])},addEventListener:(name,fn)=>handlers[name]=fn};runInNewContext(source,{self,importScripts:()=>{},URL,Set,caches:{open:async()=>cache,keys:async()=>['jp-public-static-old','other','jp-public-static-1'],delete:async k=>calls.push(['delete',k])},fetch:async r=>`network:${r.url}`});let pending;handlers.install({waitUntil:p=>pending=p});await pending;handlers.activate({waitUntil:p=>pending=p});await pending;assert.deepEqual(calls,[['add','/','/assets/a.js'],['delete','jp-public-static-old'],['claim']]);const request=(url,method='GET')=>{let response;handlers.fetch({request:{url,method},respondWith:p=>response=p});return response};assert.equal(await request('https://demo.example/'),'cached:/');hit=false;assert.equal(await request('https://demo.example/assets/a.js'),'network:https://demo.example/assets/a.js');for(const [url,m] of [['https://demo.example/api/tutor','GET'],['https://demo.example/?x=1','GET'],['https://other.example/','GET'],['https://demo.example/','POST']])assert.equal(request(url,m),undefined)});
+test('cached canonical HTML redirects become nonredirected secure responses',async()=>{
+ const handlers={};let current;
+ const self={location:{origin:'https://demo.example'},JP_STATIC:{version:'1',paths:['/','/index.html','/welcome.html','/assets/a.js']},addEventListener:(name,fn)=>handlers[name]=fn};
+ const cache={match:async path=>{assert.ok(self.JP_STATIC.paths.includes(path));return current}};
+ runInNewContext(source,{self,importScripts:()=>{},URL,Set,Map,Headers,Response,caches:{open:async()=>cache},fetch:async req=>`network:${req.url}`});
+ function request(path){let result;handlers.fetch({request:{url:self.location.origin+path,method:'GET',redirect:'manual'},respondWith:p=>result=p});return result}
+ function redirect(url,status=200){return Object.defineProperties(new Response('welcome',{status,headers:{'content-security-policy':"script-src 'self'",'content-length':'7','content-encoding':'gzip'}}),{redirected:{value:true},url:{value:url}})}
+ for(const [path,target] of [['/welcome.html','/welcome'],['/welcome','/welcome'],['/index.html','/']]){
+  current=redirect(self.location.origin+target);const result=await request(path);assert.equal(result.redirected,false);assert.equal(result.status,200);assert.equal(await result.text(),'welcome');assert.equal(result.headers.get('content-security-policy'),"script-src 'self'");assert.equal(result.headers.get('content-length'),null);assert.equal(result.headers.get('content-encoding'),null);
+ }
+ for(const [path,url,status] of [['/assets/a.js',self.location.origin+'/assets/b.js',200],['/welcome.html','https://evil.example/welcome',200],['/welcome.html',self.location.origin+'/welcome',201]]){
+  current=redirect(url,status);assert.equal((await request(path)).type,'error');
+ }
+ current=new Response('unchanged');assert.equal(await request('/'),current);current=undefined;assert.equal(await request('/welcome'),'network:https://demo.example/welcome');assert.equal(request('/api/tutor'),undefined);assert.equal(request('/welcome?x=1'),undefined);
+});

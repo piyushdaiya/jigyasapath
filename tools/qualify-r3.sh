@@ -19,6 +19,7 @@ python tools/check_coverage_r3.py
 npm run build
 python -m playwright install chromium
 python tools/browser_r3.py
+python tools/browser_hosting_r3.py
 npm run deploy:preview
 PYTHONPATH=. python tools/benchmark.py
 node --experimental-strip-types tools/bench-r2.mjs
