@@ -21,16 +21,26 @@ export function emails(raw){const a=JSON.parse(raw);if(!Array.isArray(a)||a.leng
 const decode=s=>{if(typeof s!=='string'||!/^[A-Za-z0-9_-]+$/.test(s))throw Error('jwt');return Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/').padEnd(Math.ceil(s.length/4)*4,'=')),c=>c.charCodeAt(0));};
 const object=s=>JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(decode(s)));
 let keyCache;
-export async function identity(token,env,fetcher=fetch,now=Math.floor(Date.now()/1000)){
+export async function identity(token,env,fetcher=fetch,now=Math.floor(Date.now()/1000),report=()=>{}){
  try{
+  report('ALLOWLIST_FORMAT');
   const team=env.ACCESS_TEAM,aud=env.ACCESS_AUD,allowed=emails(env.JP_ALLOWED_EMAILS);
-  if(!/^https:\/\/[a-z0-9-]+\.cloudflareaccess\.com$/.test(team)||!/^[a-f0-9]{64}$/.test(aud)||!secret(env.JP_ID_KEY)||typeof token!=='string'||token.length>16000)return null;
+  report('PUBLIC_CONFIG');
+  if(!/^https:\/\/[a-z0-9-]+\.cloudflareaccess\.com$/.test(team)||!/^[a-f0-9]{64}$/.test(aud) )return null;
+  report('IDENTITY_KEY_FORMAT');if(!secret(env.JP_ID_KEY))return null;
+  report('ASSERTION_MISSING_OR_SIZE');if(typeof token!=='string'||token.length>16000)return null;
+  report('ASSERTION_FORMAT');
   const parts=token.split('.');if(parts.length!==3)return null;const [h,p,s]=parts,head=object(h),claim=object(p);
+  report('CLAIMS');
   if(head.alg!=='RS256'||typeof head.kid!=='string'||head.kid.length>128||claim.iss!==team||claim.type!=='app'||!Array.isArray(claim.aud)||!claim.aud.includes(aud)||!Number.isSafeInteger(claim.exp)||claim.exp<=now||!Number.isSafeInteger(claim.iat)||claim.iat>now+30||claim.exp-claim.iat>86400||claim.exp<=claim.iat||claim.nbf!==undefined&&(!Number.isSafeInteger(claim.nbf)||claim.nbf>now)||typeof claim.sub!=='string'||!claim.sub||typeof claim.email!=='string'||!allowed.includes(claim.email.toLowerCase()))return null;
-  if(!keyCache||keyCache.team!==team||keyCache.until<=now){const r=await fetcher(team+'/cdn-cgi/access/certs',{redirect:'error',signal:AbortSignal.timeout(3000)});if(!r.ok)return null;const d=JSON.parse(await bounded(r,65536));if(!Array.isArray(d.keys)||d.keys.length<1||d.keys.length>16||new Set(d.keys.map(k=>k.kid)).size!==d.keys.length)return null;keyCache={team,until:now+120,keys:d.keys};}
+  if(!keyCache||keyCache.team!==team||keyCache.until<=now){report('JWKS_TRANSPORT');const r=await fetcher(team+'/cdn-cgi/access/certs',{redirect:'error',signal:AbortSignal.timeout(3000)});report('JWKS_HTTP');if(!r.ok)return null;report('JWKS_SCHEMA');const d=JSON.parse(await bounded(r,65536));if(!Array.isArray(d.keys)||d.keys.length<1||d.keys.length>16||new Set(d.keys.map(k=>k.kid)).size!==d.keys.length)return null;keyCache={team,until:now+120,keys:d.keys};}
+  report('JWKS_KEY_SELECTION');
   const matches=keyCache.keys.filter(k=>k.kid===head.kid&&k.kty==='RSA'&&(!k.alg||k.alg==='RS256'));if(matches.length!==1)return null;
+  report('SIGNATURE_OR_CRYPTO');
   const key=await crypto.subtle.importKey('jwk',matches[0],{name:'RSASSA-PKCS1-v1_5',hash:'SHA-256'},false,['verify']);if(!await crypto.subtle.verify('RSASSA-PKCS1-v1_5',key,decode(s),bytes(h+'.'+p)))return null;
-  return await mac(env.JP_ID_KEY,'jp-p21-user\n'+claim.email.toLowerCase());
+  report('IDENTITY_MAC');
+  const user=await mac(env.JP_ID_KEY,'jp-p21-user\n'+claim.email.toLowerCase());
+  report('PASS_RUNTIME_VALIDATOR');return user;
  }catch{return null;}
 }
 export function reserve(old,user,id,now){
