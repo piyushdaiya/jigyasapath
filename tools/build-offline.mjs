@@ -8,6 +8,8 @@ for (const path of paths) {
     hash.update(path);
     hash.update(readFileSync(join(root, path === '/' ? 'index.html' : path.slice(1))));
 }
+// Cache identity includes service-worker behavior as well as shell content.
+hash.update(readFileSync(join(root, 'sw.js')));
 writeFileSync(join(root, 'offline-manifest.js'), `self.JP_STATIC = ${JSON.stringify({ version: hash.digest('hex').slice(0, 24), paths })};\n`);
 mkdirSync(join(root, 'licenses'), { recursive: true });
 for (const name of ['inter', 'noto-sans'])
