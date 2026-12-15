@@ -1,0 +1,9 @@
+'use strict';
+const el = id => document.getElementById(id);
+const labels = {mr:['इयत्ता ९ · गणित आणि विज्ञान','विषय','गतीचे नियम','रेषीय समीकरण','प्रश्न','विचारा','उत्तर','त्वरण','मूळ नमुना; पाठ्यपुस्तक पडताळणी बाकी.','सेवा उपलब्ध नाही.'],hi:['कक्षा ९ · गणित और विज्ञान','विषय','गति के नियम','रैखिक समीकरण','प्रश्न','पूछें','उत्तर','त्वरण','मूल उदाहरण; पाठ्यपुस्तक सत्यापन बाकी है।','सेवा उपलब्ध नहीं है।']};
+function translate(){const lang=el('lang').value; document.documentElement.lang=lang;const l=labels[lang];['subtitle','topicLabel','questionLabel','ask','answerLabel','calculate','notice'].forEach((id,i)=>{el(id).textContent=l[[0,1,4,5,6,7,8][i]];});el('topic').options[0].textContent=l[2];el('topic').options[1].textContent=l[3];el('answer').textContent='';el('source').textContent='';}
+async function post(path,data){const r=await fetch(path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});if(!r.ok)throw Error('request failed');return r.json();}
+el('lang').addEventListener('change',translate);translate();
+el('tutor').addEventListener('submit',async e=>{e.preventDefault();el('ask').disabled=true;el('lang').disabled=true;el('answer').textContent='…';el('source').textContent='';try{const r=await post('/api/tutor',{language:el('lang').value,topic:el('topic').value,question:el('question').value});el('answer').textContent=r.answer;el('source').textContent=r.mode+' — '+r.source;}catch{el('answer').textContent=labels[el('lang').value][9];}finally{el('ask').disabled=false;el('lang').disabled=false;}});
+el('calc').addEventListener('submit',async e=>{e.preventDefault();try{const r=await post('/api/acceleration',{force:el('force').value,mass:el('mass').value});el('result').textContent=r.acceleration+' '+r.unit;}catch{el('result').textContent=labels[el('lang').value][9];}});
+if('serviceWorker' in navigator){navigator.serviceWorker.register('/sw.js').catch(()=>{});}

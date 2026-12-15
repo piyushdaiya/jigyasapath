@@ -1,0 +1,6 @@
+fastapi==0.168.0
+starlette==1.10.0
+uvicorn==0.48.0
+httpx==0.28.1
+coverage==7.6.12
+playwright==1.51.0

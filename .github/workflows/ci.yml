@@ -1,0 +1,78 @@
+name: JP application quality
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  quality:
+    # Playwright 1.51 supports Ubuntu 24.04, not 26.04.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: '3.12.16'
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '26.13.1'
+          cache: npm
+      - name: Hash-locked binary-only Python dependencies
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          locked = {line.split()[0] for line in Path('requirements-ci.lock.txt').read_text().splitlines() if line.strip() and not line.startswith('#')}
+          for name in ('requirements-r2.txt', 'requirements-quality.txt'):
+              required = {line.strip() for line in Path(name).read_text().splitlines() if line.strip() and not line.startswith('#')}
+              if missing := required - locked:
+                  raise SystemExit(f'{name}: regenerate reviewed wheel lock for {sorted(missing)}')
+          PY
+          python -m pip install --only-binary :all: --require-hashes --no-deps --force-reinstall -r requirements-ci.lock.txt
+          python -m pip check
+      - name: Prepare and audit npm
+        run: |
+          mkdir -p .jp-evidence
+          bash tools/npm-admit-r3.sh
+      - name: Browser system dependencies
+        run: python -m playwright install --with-deps chromium
+      - name: Integrated application qualification
+        run: bash tools/qualify-r3.sh
+      - name: SonarQube Cloud (same-repository PR and main)
+        if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+        uses: SonarSource/sonarqube-scan-action@d209202bc7d53ff1cc128f7f907dac145c9d6ae9 # v8.3.0
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+      - name: Publish sanitized test evidence
+        if: always()
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: jp-r3-browser-candidate
+          path: |
+            .jp-evidence/screens/
+            .jp-evidence/visual-candidate.json
+            .jp-evidence/accessibility.json
+            coverage.xml
+            coverage-r3/lcov.info
+            coverage-r3/coverage-summary.json
+          include-hidden-files: true
+          if-no-files-found: warn
+  secrets:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: gitleaks/gitleaks-action@ff98106e4c7b2bc287b24eaf42907196329070c7 # v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITLEAKS_ENABLE_COMMENTS: 'false'
+          GITLEAKS_ENABLE_UPLOAD_ARTIFACT: 'false'
