@@ -32,7 +32,21 @@ def handler(provider=None):
             self.reply(status, json.dumps(data, ensure_ascii=False).encode())
 
         def allowed(self):
-            return self.headers.get('Host') in (f'127.0.0.1:{self.server.server_port}', f'localhost:{self.server.server_port}')
+            port = self.server.server_port
+            return self.client_address[0] == '127.0.0.1' and self.headers.get_all('Host', []) in ([f'127.0.0.1:{port}'], [f'localhost:{port}'])
+
+        def allowed_origin(self):
+            origins = self.headers.get_all('Origin', [])
+            if not origins:
+                return True
+            # Local POC only: accept a single exact loopback origin matching Host.
+            # Public/remote traffic is handled by the HTTPS Worker, never here.
+            port = self.server.server_port
+            allowed = {
+                f'127.0.0.1:{port}': f'http://127.0.0.1:{port}',
+                f'localhost:{port}': f'http://localhost:{port}',
+            }
+            return origins == [allowed.get(self.headers.get('Host'))]
 
         def do_GET(self):
             if not self.allowed():
@@ -45,7 +59,7 @@ def handler(provider=None):
             self.reply(200, (WEB / name).read_bytes(), kind)
 
         def do_POST(self):
-            if not self.allowed() or self.headers.get('Origin') not in (None, 'http://' + self.headers.get('Host', '')):
+            if not self.allowed() or not self.allowed_origin():
                 return self.json_reply(403, {'error': 'origin denied'})
             if self.path not in ('/api/tutor', '/api/acceleration'):
                 return self.json_reply(404, {'error': 'not found'})

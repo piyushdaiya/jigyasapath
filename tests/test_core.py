@@ -82,6 +82,30 @@ class ServerTests(unittest.TestCase):
         self.assertEqual(self.req('GET', '/../../etc/passwd')[0], 404)
         self.assertEqual(self.req('GET', '/', headers={'Host':'evil.example'})[0], 403)
 
+    def test_loopback_origin_policy(self):
+        port = self.server.server_port
+        headers = {'Content-Type': 'application/json'}
+        body = json.dumps(VALID)
+        for host in (f'127.0.0.1:{port}', f'localhost:{port}'):
+            with self.subTest(host=host):
+                self.assertEqual(self.req('POST', '/api/tutor', body, headers | {'Host': host, 'Origin': f'http://{host}'})[0], 200)
+                for origin in ('null', 'https://' + host, f'http://127.0.0.1:{port + 1}', f'http://{host}/', f'http://{host}.evil.example'):
+                    self.assertEqual(self.req('POST', '/api/tutor', body, headers | {'Host': host, 'Origin': origin})[0], 403)
+        self.assertEqual(self.req('POST', '/api/tutor', body, headers | {'Host': f'localhost:{port}', 'Origin': f'http://127.0.0.1:{port}'})[0], 403)
+        for duplicate in ('Host', 'Origin'):
+            conn = http.client.HTTPConnection('127.0.0.1', port, timeout=2)
+            try:
+                conn.putrequest('POST', '/api/tutor', skip_host=True)
+                conn.putheader('Host', f'127.0.0.1:{port}')
+                conn.putheader('Origin', f'http://127.0.0.1:{port}')
+                conn.putheader(duplicate, 'https://evil.example')
+                conn.putheader('Content-Type', 'application/json')
+                conn.putheader('Content-Length', str(len(body.encode())))
+                conn.endheaders(body.encode())
+                self.assertEqual(conn.getresponse().status, 403)
+            finally:
+                conn.close()
+
     def test_post(self):
         h = {'Content-Type':'application/json'}
         status, body, _ = self.req('POST', '/api/tutor', json.dumps(VALID), h)
