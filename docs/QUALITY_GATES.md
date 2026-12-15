@@ -4,7 +4,7 @@
 
 The first main analysis establishes scanner connectivity and a real tooling baseline. The workflow tests the documentation inventory and generates Python coverage for that validator. This is not application coverage. The bootstrap Sonar scan runs on main and manual main runs, while PRs run documentation/tooling tests; the first analysis needs a main baseline. No Sonar check is bypassed after a scanner failure. No application source may be admitted under the bootstrap-only workflow.
 
-SonarQube Cloud: organization piyushdaiya, project piyushdaiya_jigyasapath, GitHub secret SONAR mapped to SONAR_TOKEN. Use CI-based analysis (Administration > Analysis Method; automatic analysis off), full Git history and wait for the server quality gate. A missing token, scanner failure or failed gate is a failure, not a pass. Do not print secret values.
+SonarQube Cloud: organization piyushdaiya, project piyushdaiya_jigyasapath, GitHub repository secret SONAR_TOKEN mapped to SONAR_TOKEN. Use CI-based analysis (Administration > Analysis Method; automatic analysis off), full Git history and wait for the server quality gate. A missing token, scanner failure or failed gate is a failure, not a pass. Do not print secret values.
 
 ## Application admission
 

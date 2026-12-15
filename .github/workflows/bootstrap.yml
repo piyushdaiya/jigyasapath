@@ -41,10 +41,10 @@ jobs:
       - name: Verify scanner credential is available
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         env:
-          SONAR_TOKEN: ${{ secrets.SONAR }}
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
         run: test -n "$SONAR_TOKEN"
       - name: SonarQube Cloud baseline and quality gate
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         uses: SonarSource/sonarqube-scan-action@d209202bc7d53ff1cc128f7f907dac145c9d6ae9 # v8.3.0
         env:
-          SONAR_TOKEN: ${{ secrets.SONAR }}
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
