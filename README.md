@@ -12,7 +12,7 @@ JigyasaPath is a vernacular STEM tutor for Maharashtra State Board learners. The
 
 ## Project status
 
-Development / proof of concept; not an educational release. The locally tested R2 React/FastAPI/Worker candidate is not yet published in this repository. Local functional tests, build, browser checks and a Cloudflare dry-run passed; visual fidelity remains under correction. This initial repository baseline establishes documentation and CI tooling only. Live AI, speech, authorized curriculum retrieval, production hosting and educator validation are pending.
+Development / proof of concept; not an educational release. This source contains the R3 React/FastAPI/Worker candidate, evolved from the locally tested R2 application. Local functional tests, build, browser checks and a Cloudflare dry-run passed; visual fidelity remains under correction. The R3 candidate adds a deterministic offline learning demonstration; see [implementation scope](docs/R3_IMPLEMENTATION.md). Live AI, speech, authorized curriculum retrieval, production hosting and educator validation are pending.
 
 ## Intended experience
 

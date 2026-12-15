@@ -7,7 +7,7 @@ Planning targets are not release claims. Deliver coherent working increments wit
 | JP-P1 | Original bilingual local demo | Local demo passed |
 | JP-P1 R2 | React PWA, Warli design, FastAPI and Cloudflare Worker | Local technical qualification passed; visual fidelity hold; not yet published |
 | Repository foundation | Public documentation, initial main analysis and governance | Bootstrap only |
-| JP-P1 R3 | Polished approved UI, complete responsive navigation, structured offline Tutor, S04/S05-inspired deterministic learning, visual regression, professional CI, controlled Cloudflare demo | Planned |
+| JP-P1 R3 | Polished approved UI, complete responsive navigation, structured offline Tutor, S04/S05-inspired deterministic learning, visual regression, professional CI, controlled Cloudflare demo | R3 candidate — qualification required |
 | JP-P2 | Approved Maharashtra curriculum, retrieval and verified STEM tools, Indian LLM and Marathi/Hindi speech integration, dedicated gateway admission, examination preparation | Planned |
 | JP-P3 | Educator assessment, accessibility, privacy and security qualification, physical-device and end-to-end pilot acceptance | Planned |
 
