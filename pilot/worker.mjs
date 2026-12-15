@@ -42,4 +42,19 @@ export class PilotQuota{
   }catch{return deny(503);}
  }
 }
-export default {fetch(req,env){return handle(req,env);}};
+// Read-only diagnostic: available only while disabled and to the exact Access application.
+// No JWT, identity, secret, key, exception text, quota access or logs are returned.
+export async function runtimeDiagnostic(req,env,ctx,fetcher=fetch){
+ try{
+  const url=new URL(req.url);
+  if(env.JP_PILOT_MODE!=='off'||req.method!=='GET'||url.href!=='https://'+HOST+'/__jp_auth_check'||
+     !ctx?.access||!/^[a-f0-9]{64}$/.test(env.ACCESS_AUD)||ctx.access.aud!==env.ACCESS_AUD)return deny(503);
+  let reason='UNCLASSIFIED';
+  await identity(req.headers.get('cf-access-jwt-assertion'),env,fetcher,undefined,stage=>{reason=stage;});
+  return json(200,{diagnostic:reason});
+ }catch{return deny(503);}
+}
+export default {fetch(req,env,ctx){
+ if(new URL(req.url).pathname==='/__jp_auth_check')return runtimeDiagnostic(req,env,ctx);
+ return handle(req,env);
+}};

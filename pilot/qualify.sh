@@ -13,7 +13,7 @@ node --experimental-test-coverage --test-coverage-include='pilot/*.mjs' \
   --test-coverage-lines=80 --test-coverage-branches=80 --test-coverage-functions=80 \
   --test-reporter=spec --test-reporter-destination=stdout \
   --test-reporter=lcov --test-reporter-destination=.jp-evidence/p21/lcov.info \
-  --test pilot/tests/worker.test.mjs
+  --test pilot/tests/worker.test.mjs pilot/tests/runtime-auth.test.mjs
 COVERAGE_FILE=.jp-evidence/p21/.coverage python -m coverage run --branch --source=pilot.origin -m unittest discover -s pilot/tests -p 'test_*.py'
 COVERAGE_FILE=.jp-evidence/p21/.coverage python -m coverage report --fail-under=80
 COVERAGE_FILE=.jp-evidence/p21/.coverage python -m coverage xml -o .jp-evidence/p21/coverage.xml
