@@ -1,0 +1,11 @@
+{
+  "name": "jigyasapath-p21-pilot",
+  "main": "worker.mjs",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": false,
+  "preview_urls": false,
+  "vars": {"JP_PILOT_MODE": "off"},
+  "observability": {"enabled": false},
+  "durable_objects": {"bindings": [{"name": "JP_QUOTA", "class_name": "PilotQuota"}]},
+  "migrations": [{"tag": "p21-v1", "new_sqlite_classes": ["PilotQuota"]}]
+}
