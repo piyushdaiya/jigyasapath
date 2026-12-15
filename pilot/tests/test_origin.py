@@ -83,6 +83,35 @@ class Tests(unittest.TestCase):
                 self.assertEqual(post(h=headers,body=b'x'*8193),400)
             finally:server.shutdown();t.join()
 
+    def test_origin_response_is_not_reflected_html(self):
+        with Server(0,KEY,self.ledger) as server:
+            thread=threading.Thread(target=server.serve_forever,kwargs={'poll_interval':.01},daemon=True);thread.start()
+            try:
+                for i,fields,status in ((1,{'question':'<script>alert(1)</script>'},200),(2,{'id':'<script>alert(1)</script>'},403)):
+                    raw,sig=wire(item(i,now=int(time.time()),**fields))
+                    conn=http.client.HTTPConnection('127.0.0.1',server.server_port,timeout=2)
+                    try:
+                        conn.request('POST','/p21/tutor',raw,{'Host':'origin.jigyasapath.org','Content-Type':'application/json','X-JP-Signature':sig})
+                        response=conn.getresponse();body=response.read()
+                        self.assertEqual(response.status,status)
+                        self.assertEqual(response.getheader('Content-Type'),'application/json; charset=utf-8')
+                        self.assertEqual(response.getheader('X-Content-Type-Options'),'nosniff')
+                        self.assertEqual(response.getheader('Content-Security-Policy'),"default-src 'none'; frame-ancestors 'none'")
+                        self.assertNotIn(b'<script>',body);self.assertNotIn(b'alert(1)',body)
+                        obj=json.loads(body)
+                        if status==200:self.assertEqual(obj,{'mode':'synthetic-only','id':f'{i:032x}','answer':'सुरक्षा तपासणी यशस्वी. प्रत्यक्ष AI जोडलेले नाही.'})
+                        else:self.assertEqual(obj,{'error':'request_not_admitted'})
+                    finally:conn.close()
+            finally:server.shutdown();thread.join()
+
+    def test_cli_refuses_path_and_port_overrides(self):
+        import subprocess, sys
+        from pilot.origin import STATE_DIR, KEY_FILE, PORT
+        self.assertEqual((STATE_DIR,KEY_FILE,PORT),(Path('/var/lib/jp-p21-origin'),Path('/etc/jp-p21-origin/origin.key'),18767))
+        for args in (['--state','../../etc'],['--key-file','/etc/passwd'],['--port','9999']):
+            result=subprocess.run([sys.executable,'-m','pilot.origin',*args],capture_output=True,text=True,timeout=5)
+            self.assertEqual(result.returncode,2);self.assertIn('unrecognized arguments',result.stderr)
+
     def test_state_metadata(self):
         import os
         from pilot.origin import open_state

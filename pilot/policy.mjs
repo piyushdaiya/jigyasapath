@@ -11,7 +11,13 @@ export function textInput(x){return exact(x,['id','language','topic','question']
 export function secret(s){return typeof s==='string'&&/^[a-f0-9]{64}$/.test(s);}
 export async function mac(key,data){if(!secret(key))throw Error('configuration');const k=await crypto.subtle.importKey('raw',bytes(key),{name:'HMAC',hash:'SHA-256'},false,['sign']);return hex(await crypto.subtle.sign('HMAC',k,bytes(data)));}
 export async function bounded(response,max=LIMITS.body){if(!response.body)throw Error('body');const reader=response.body.getReader();let size=0;const chunks=[];try{for(;;){const {done,value}=await reader.read();if(done)break;size+=value.length;if(size>max){await reader.cancel();throw Error('bound');}chunks.push(value);}}finally{reader.releaseLock();}const out=new Uint8Array(size);let i=0;for(const chunk of chunks){out.set(chunk,i);i+=chunk.length;}return new TextDecoder('utf-8',{fatal:true}).decode(out);}
-export function emails(raw){const a=JSON.parse(raw);if(!Array.isArray(a)||a.length<1||a.length>LIMITS.users||new Set(a).size!==a.length||a.some(x=>typeof x!=='string'||x!==x.toLowerCase()||!/^\S+@[^\s@]+\.[^\s@]+$/.test(x)||x.length>254))throw Error('allowlist');return a;}
+function validEmail(x){
+ if(typeof x!=='string'||x.length>254||x!==x.toLowerCase()||/\s/.test(x))return false;
+ const at=x.indexOf('@');if(at<1||at!==x.lastIndexOf('@')||at>64)return false;
+ const labels=x.slice(at+1).split('.');
+ return labels.length>=2&&labels.every(label=>label.length>0&&label.length<=63&&!label.startsWith('-')&&!label.endsWith('-')&&!/[^a-z0-9-]/.test(label));
+}
+export function emails(raw){const a=JSON.parse(raw);if(!Array.isArray(a)||a.length<1||a.length>LIMITS.users||new Set(a).size!==a.length||!a.every(validEmail))throw Error('allowlist');return a;}
 const decode=s=>{if(typeof s!=='string'||!/^[A-Za-z0-9_-]+$/.test(s))throw Error('jwt');return Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/').padEnd(Math.ceil(s.length/4)*4,'=')),c=>c.charCodeAt(0));};
 const object=s=>JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(decode(s)));
 let keyCache;

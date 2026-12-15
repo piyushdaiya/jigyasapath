@@ -2,6 +2,7 @@
 import argparse
 import hashlib
 import hmac
+from html import escape
 import json
 import os
 import re
@@ -15,6 +16,9 @@ from contextlib import closing
 
 MAX_BODY = 8192
 PATH = '/p21/tutor'
+STATE_DIR = Path('/var/lib/jp-p21-origin')
+KEY_FILE = Path('/etc/jp-p21-origin/origin.key')
+PORT = 18767
 HEX32 = re.compile(r'[a-f0-9]{32}\Z')
 HEX64 = re.compile(r'[a-f0-9]{64}\Z')
 FIELDS = {'v', 'mode', 'user', 'id', 'time', 'language', 'topic', 'question', 'max_tokens'}
@@ -116,12 +120,17 @@ class Handler(BaseHTTPRequestHandler):
         return False
 
     def reply(self, status, body):
-        raw = json.dumps(body, ensure_ascii=False).encode('utf-8')
+        # Only the fixed response schema may reach the wire. Escape the string
+        # values as defense in depth; valid IDs and synthetic answers are unchanged.
+        safe = {'mode': 'synthetic-only', 'id': escape(body['id']),
+                'answer': escape(body['answer'])} if status == 200 else {'error': 'request_not_admitted'}
+        raw = json.dumps(safe, ensure_ascii=True).encode('ascii')
         self.send_response(status)
         self.send_header('Content-Type', 'application/json; charset=utf-8')
         self.send_header('Content-Length', str(len(raw)))
         self.send_header('Cache-Control', 'no-store')
         self.send_header('X-Content-Type-Options', 'nosniff')
+        self.send_header('Content-Security-Policy', "default-src 'none'; frame-ancestors 'none'")
         self.send_header('Connection', 'close')
         self.end_headers()
         self.wfile.write(raw)
@@ -200,15 +209,13 @@ def open_state(state, key_file):
 
 def main():
     p = argparse.ArgumentParser()
-    p.add_argument('--state', type=Path, required=True)
-    p.add_argument('--key-file', type=Path, required=True)
-    p.add_argument('--port', type=int, default=18767)
-    args = p.parse_args()
+    # The service has no operator- or request-supplied filesystem or port arguments.
+    p.parse_args()
     os.umask(0o077)
-    if not 1024 <= args.port <= 65535 or os.geteuid() == 0:
-        raise SystemExit('refuse privileged process or port')
-    key, ledger = open_state(args.state, args.key_file)
-    with Server(args.port, key, ledger) as server:
+    if os.geteuid() == 0:
+        raise SystemExit('refuse privileged process')
+    key, ledger = open_state(STATE_DIR, KEY_FILE)
+    with Server(PORT, key, ledger) as server:
         print('JP_P21_LOOPBACK_SYNTHETIC_READY', flush=True)
         server.serve_forever()
 

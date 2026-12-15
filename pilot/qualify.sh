@@ -3,7 +3,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 mkdir -p .jp-evidence/p21
 python -c 'import sys; assert sys.version_info[:3] == (3,12,16),sys.version'
-test "$(node --version)" = v26.13.1
+[[ "$(node --version)" == v26.13.1 ]]
 for path in pilot/*.mjs pilot/tests/*.mjs; do node --check "$path"; done
 python -m compileall -q pilot
 python -m pip check
