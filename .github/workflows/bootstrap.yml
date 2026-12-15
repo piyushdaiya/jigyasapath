@@ -33,7 +33,7 @@ jobs:
         run: |
           python -m compileall -q tools/bootstrap tests/bootstrap
           python tools/bootstrap/validate_docs.py
-          python -m pip install coverage==7.6.12
+          python -m pip install --only-binary :all: coverage==7.6.12
           python -m coverage run --branch --source=tools/bootstrap -m unittest discover -s tests/bootstrap
           python -m coverage report --fail-under=80
           python -m coverage xml
