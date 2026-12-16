@@ -86,15 +86,32 @@ def student(browser,url,viewport,lang,screens):
     return {'screen':'student','language':lang,'viewport':[w,h],'topics':4,'answer_first':True,'empty_loading_failure_retry_refusal':True,'teacher_paths_denied':True,'no_external_requests':True,'no_question_storage':True}
 
 
+def assert_teacher_accessibility(page):
+    result=page.evaluate("""() => {
+        const controls=[...document.querySelectorAll('input,select,textarea')];
+        const visible=e=>e.getClientRects().length>0;
+        return {
+            headings:[...document.querySelectorAll('h1,h2,h3')].filter(e=>visible(e)&&!e.textContent.trim()).length,
+            unlabeled:controls.filter(e=>visible(e)&&![...e.labels].some(l=>l.textContent.trim())).length,
+            mismatches:[...document.querySelectorAll('label[for]')].filter(e=>!e.control).length,
+            csp:window.jpCspViolations,
+            style:getComputedStyle(document.body).margin
+        };
+    }""")
+    require(result=={'headings':0,'unlabeled':0,'mismatches':0,'csp':[],'style':'0px'},'teacher_accessibility_or_csp:'+str(result))
+
+
 def teacher(browser,packets,viewport,lang,screens,temp):
     w,h=viewport;out=packets[lang];other=packets['hi' if lang=='mr' else 'mr']
     ctx=browser.new_context(viewport={'width':w,'height':h},accept_downloads=True)
     page,errors,external=page_guard(ctx,lambda u:u.startswith('file:') or u.startswith('data:') or u.startswith('blob:'))
+    page.add_init_script("window.jpCspViolations=[]; document.addEventListener('securitypolicyviolation',e=>window.jpCspViolations.push(e.violatedDirective));")
     page.goto((out/'review.html').as_uri())
     expect(page.locator('html')).to_have_attribute('lang',lang)
     expect(page.locator('#progress-text')).to_contain_text('0 / 108')
     embedded=page.evaluate("JSON.parse(document.getElementById('data').textContent)")
     require(len(embedded['snapshot']['rows'])==108 and {r['language'] for r in embedded['snapshot']['rows']}=={lang},'mixed_language_packet')
+    assert_teacher_accessibility(page)
     layout(page);page.screenshot(path=str(screens/f'{w}x{h}-teacher-{lang}.png'),full_page=True)
     page.locator('#alias').fill('SYNTHETIC_UI_FIXTURE')
     page.locator('#competent').check();page.locator('#independent').check()
@@ -114,6 +131,7 @@ def teacher(browser,packets,viewport,lang,screens,temp):
     page.locator('#import').set_input_files(str(tampered));expect(page.locator('#status')).to_have_text(embedded['text']['rejected'])
     expect(page.locator('#progress-text')).to_contain_text('1 / 108')
     page.locator('#challenge-tab').click();expect(page.locator('#challenge-slots article')).to_have_count(8)
+    assert_teacher_accessibility(page)
     layout(page);page.screenshot(path=str(screens/f'{w}x{h}-teacher-{lang}-challenge.png'),full_page=True)
     # These synthetic inputs are not independent teacher-authored questions.
     for i in range(8):
@@ -129,13 +147,16 @@ def teacher(browser,packets,viewport,lang,screens,temp):
     expect(page.locator('#progress-text')).to_contain_text('1 / 116')
     expect(page.locator('#challenge-tab')).to_be_hidden()
     require(page.evaluate("JSON.parse(document.getElementById('data').textContent).snapshot.rows.length") == 116,'expanded_inventory')
+    assert_teacher_accessibility(page)
     layout(page);require(not errors and not external,'teacher_browser_errors_or_external')
     ctx.close()
     return {'screen':'teacher','language':lang,'viewport':[w,h],'base_cases':108,'expanded_cases':116,'challenge_slots':8,'same_language_resume':True,'wrong_language_and_tampered_rejection':True,'fixture_only':True,'no_external_requests':True}
 
 
 def run(dist,out):
-    out=Path(out);out.mkdir(parents=True,exist_ok=True)
+    out=Path(out).absolute()
+    if out.resolve()!=out or not out.is_dir():
+        raise ValueError('private_evidence_directory_required')
     screens=out/'screens';screens.mkdir(exist_ok=False)
     with tempfile.TemporaryDirectory(prefix='jp-stem-fixture-') as t, Server(dist) as server:
         temp=Path(t);packets={l:temp/l for l in review.LANGUAGES}
@@ -159,4 +180,6 @@ def run(dist,out):
 
 
 if __name__=='__main__':
-    p=argparse.ArgumentParser();p.add_argument('dist',type=Path);p.add_argument('out',type=Path);a=p.parse_args();run(a.dist,a.out)
+    argparse.ArgumentParser(description=__doc__).parse_args()
+    out=review.REPO/'.jp-evidence/stem'
+    run(out/'private-dist',out)

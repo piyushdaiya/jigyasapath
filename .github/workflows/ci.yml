@@ -73,6 +73,7 @@ jobs:
             .jp-evidence/stem/performance.json
             .jp-evidence/stem/coverage.xml
             .jp-evidence/stem/client.lcov.info
+            .jp-evidence/stem/review.lcov.info
             .jp-evidence/stem/react-coverage/lcov.info
             .jp-evidence/stem/react-coverage/coverage-summary.json
           include-hidden-files: true

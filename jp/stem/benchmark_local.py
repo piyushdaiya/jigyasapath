@@ -56,8 +56,20 @@ def run(repetitions=5):
             'direct':stats(direct),'loopback_http':stats(http),'identical_direct_and_http':True,'cohorts':{k:{'direct':stats(v['direct']),'loopback_http':stats(v['http'])} for k,v in by.items()}}
 
 
-if __name__=='__main__':
-    p=argparse.ArgumentParser();p.add_argument('--output',type=Path);p.add_argument('--repetitions',type=int,default=5,choices=(1,5,10));a=p.parse_args()
+def main():
+    p=argparse.ArgumentParser(description=__doc__)
+    p.add_argument('--record',action='store_true',help='Write fixed private qualification receipt')
+    p.add_argument('--repetitions',type=int,default=5,choices=(1,5,10))
+    a=p.parse_args()
     result=run(a.repetitions);raw=json.dumps(result,indent=2)+'\n'
-    if a.output:a.output.write_text(raw)
+    if a.record:
+        evidence=ROOT.parents[1]/'.jp-evidence/stem'
+        if evidence.resolve()!=evidence or not evidence.is_dir():
+            raise ValueError('private_evidence_directory_required')
+        with (evidence/'performance.json').open('x',encoding='utf-8') as handle:
+            handle.write(raw)
     print(raw,end='')
+
+
+if __name__=='__main__':
+    main()

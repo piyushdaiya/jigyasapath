@@ -1,5 +1,9 @@
 """Language-isolated, offline educational review. No credentials or network."""
 import argparse
+import base64
+import html as html_escape
+import os
+import stat
 from collections import Counter
 import hashlib
 import json
@@ -18,6 +22,15 @@ ATTESTATION = 'INDEPENDENT_TEACHER_AUTHORED_BEFORE_ANSWER_EXPOSURE'
 FROZEN_ROWS = '81ce16cd022ab409c472526ad645f48f132fd2befbd41fba97198793a7041bbb'
 LOCK = ROOT / 'source-lock.json'
 RATINGS = ('accuracy', 'language', 'pedagogy', 'safe_and_scoped')
+# The operator selects a private working directory by changing directory.
+# File locations are fixed, not parameters supplied by a teacher or model.
+LOCAL_NAMES = {
+    'mr': ('teacher-mr', 'teacher-mr-expanded', 'mr-challenge.json', 'mr-base-review.json',
+           'mr-final-review.json', 'mr-result.json'),
+    'hi': ('teacher-hi', 'teacher-hi-expanded', 'hi-challenge.json', 'hi-base-review.json',
+           'hi-final-review.json', 'hi-result.json'),
+}
+
 
 
 def unique(pairs):
@@ -31,9 +44,19 @@ def unique(pairs):
 
 def read(path):
     path = Path(path)
-    if path.stat().st_size > 2_000_000:
-        raise ValueError('input_too_large')
-    return json.loads(path.read_text(encoding='utf-8'), object_pairs_hook=unique)
+    # Refuse symlinks, FIFOs, devices and oversize inputs. A checked descriptor
+    # remains bound to the opened file; no separate check/read race.
+    fd=os.open(path,os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
+    with os.fdopen(fd,'rb') as handle:
+        info=os.fstat(handle.fileno())
+        if not stat.S_ISREG(info.st_mode) or info.st_nlink!=1:
+            raise ValueError('input_regular_single_link_required')
+        if info.st_size>2_000_000:
+            raise ValueError('input_too_large')
+        data=handle.read(2_000_001)
+        if len(data)>2_000_000:
+            raise ValueError('input_too_large')
+    return json.loads(data.decode('utf-8'),object_pairs_hook=unique)
 
 
 def sha(data):
@@ -44,9 +67,35 @@ def digest(path):
     return hashlib.sha256(Path(path).read_bytes()).hexdigest()
 
 
+def write_private(path, text):
+    # O_EXCL also refuses an existing symlink; never overwrite a prior review.
+    fd=os.open(path,os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW,0o600)
+    with os.fdopen(fd,'w',encoding='utf-8') as handle:
+        handle.write(text)
+
+
 def write(path, data):
-    with Path(path).open('x', encoding='utf-8') as handle:
-        handle.write(json.dumps(data, ensure_ascii=False, indent=2, allow_nan=False)+'\n')
+    write_private(path,json.dumps(data,ensure_ascii=False,indent=2,allow_nan=False)+'\n')
+
+
+def csp_hash(text):
+    return 'sha256-'+base64.b64encode(hashlib.sha256(text.encode('utf-8')).digest()).decode('ascii')
+
+
+def render_html(lang,data):
+    template_html=(ROOT/'qualification/review.html').read_text(encoding='utf-8')
+    script=(ROOT/'qualification/review.js').read_text(encoding='utf-8')
+    _,style_open,style_tail=template_html.partition('<style>')
+    style,style_close,_=style_tail.partition('</style>')
+    if not style_open or not style_close or template_html.count('/*__JP_REVIEW_JS__*/')!=1 or template_html.count('__JP_REVIEW_DATA__')!=1 or '</script' in script.lower():
+        raise ValueError('review_template_integrity')
+    # Hash the exact inline CSS/JS bytes, not an unsafe-inline exception.
+    page=template_html.replace('__JP_SCRIPT_HASH__',csp_hash(script)).replace('__JP_STYLE_HASH__',csp_hash(style))
+    page=page.replace('__JP_LANGUAGE__',lang).replace('__JP_LANGUAGE_LABEL__','मराठी' if lang=='mr' else 'हिन्दी')
+    page=re.sub(r'__JP_LABEL_([A-Za-z0-9_]+)__',lambda m:html_escape.escape(data['text'][m[1]],quote=True),page)
+    # JSON data is inert and escapes HTML metacharacters to prevent tag escapes.
+    raw=json.dumps(data,ensure_ascii=False).replace('<','\\u003c').replace('>','\\u003e').replace('&','\\u0026')
+    return page.replace('/*__JP_REVIEW_JS__*/',script).replace('__JP_REVIEW_DATA__',raw)
 
 
 def verify_source():
@@ -206,14 +255,13 @@ def prepare(lang, out, challenge=None, prior=None):
                 t['ratings'][row['id']]=prior['ratings'][row['id']]
         t['reviewer']=prior['reviewer']
     data={'snapshot':s,'review':t,'text':read(ROOT/f'qualification/teacher-{lang}-labels.json'),'challenge':challenge_template(lang,s['candidate_manifest_sha256']) if challenge is None else None}
-    raw=json.dumps(data,ensure_ascii=False).replace('<','\\u003c').replace('>','\\u003e').replace('&','\\u0026')
-    html=(ROOT/'qualification/review.html').read_text(encoding='utf-8').replace('__JP_LANGUAGE__',lang).replace('__JP_LANGUAGE_LABEL__','मराठी' if lang=='mr' else 'हिन्दी').replace('__JP_REVIEW_JS__',(ROOT/'qualification/review.js').read_text(encoding='utf-8')).replace('__JP_REVIEW_DATA__',raw)
+    rendered=render_html(lang,data)
     out=Path(out)
     out.mkdir(mode=0o700,parents=False,exist_ok=False)
     write(out/'review-data.json',s);write(out/'review-template.json',t)
     if data['challenge'] is not None:
         write(out/'teacher-challenge-template.json',data['challenge'])
-    (out/'review.html').write_text(html,encoding='utf-8')
+    write_private(out/'review.html',rendered)
     print(f'TEACHER_REVIEW_PENDING language={lang} cases={len(s["rows"])}')
     print('REVIEW_HTML='+str(out/'review.html'))
     return s
@@ -236,26 +284,42 @@ def aggregate(results):
 
 def main():
     p=argparse.ArgumentParser(description=__doc__);sub=p.add_subparsers(dest='action',required=True)
-    a=sub.add_parser('prepare');a.add_argument('--language',choices=LANGUAGES,required=True);a.add_argument('--output',type=Path,required=True);a.add_argument('--challenge',type=Path);a.add_argument('--prior-review',type=Path)
-    b=sub.add_parser('validate');b.add_argument('--language',choices=LANGUAGES,required=True);b.add_argument('--review',type=Path,required=True);b.add_argument('--challenge',type=Path);b.add_argument('--output',type=Path)
-    c=sub.add_parser('aggregate');c.add_argument('--output',type=Path)
-    for lang in LANGUAGES:
-        c.add_argument('--'+lang+'-review',type=Path);c.add_argument('--'+lang+'-challenge',type=Path)
+    a=sub.add_parser('prepare')
+    a.add_argument('--language',choices=LANGUAGES,required=True)
+    a.add_argument('--challenge',action='store_true',help='Read fixed language challenge JSON in current directory')
+    a.add_argument('--prior-review',action='store_true',help='Read fixed base review JSON in current directory')
+    b=sub.add_parser('validate')
+    b.add_argument('--language',choices=LANGUAGES,required=True)
+    b.add_argument('--challenge',action='store_true')
+    c=sub.add_parser('aggregate')
+    c.add_argument('--mr',action='store_true');c.add_argument('--hi',action='store_true')
     args=p.parse_args()
-    if args.action=='prepare':
-        prepare(args.language,args.output,read(args.challenge) if args.challenge else None,read(args.prior_review) if args.prior_review else None)
-        return 0
-    if args.action=='validate':
-        result=score(snapshot(args.language,read(args.challenge) if args.challenge else None),read(args.review))
+    workspace=Path.cwd()
+    # Work in an explicitly selected existing directory; no argv path reaches
+    # a filesystem sink. Language selects one of two constant filename sets.
+    if args.action in ('prepare','validate'):
+        base,expanded,challenge_name,prior_name,final_name,result_name=LOCAL_NAMES[args.language]
+        challenge=read(workspace/challenge_name) if args.challenge else None
+        if args.action=='prepare':
+            if args.prior_review and not args.challenge:
+                raise ValueError('prior_requires_challenge')
+            prior=read(workspace/prior_name) if args.prior_review else None
+            prepare(args.language,workspace/(expanded if args.challenge else base),challenge,prior)
+            return 0
+        result=score(snapshot(args.language,challenge),read(workspace/(final_name if args.challenge else prior_name)))
+        write(workspace/result_name,result)
     else:
+        if not (args.mr or args.hi):
+            raise ValueError('select_language_for_aggregation')
         results={}
-        for l in LANGUAGES:
-            r=getattr(args,l+'_review');c=getattr(args,l+'_challenge')
-            if c and not r:
-                raise ValueError('challenge_without_review')
-            results[l]=score(snapshot(l,read(c) if c else None),read(r)) if r else None
+        for lang in LANGUAGES:
+            if getattr(args,lang):
+                _,_,challenge_name,_,final_name,_=LOCAL_NAMES[lang]
+                results[lang]=score(snapshot(lang,read(workspace/challenge_name)),read(workspace/final_name))
+            else:
+                results[lang]=None
         result=aggregate(results)
-    if args.output:write(args.output,result)
+        write(workspace/'bilingual-result.json',result)
     print(json.dumps(result,indent=2))
     return 0 if result['status'].startswith('PASS') else 2
 

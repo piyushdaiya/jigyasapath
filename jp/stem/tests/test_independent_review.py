@@ -144,12 +144,15 @@ class Independent(unittest.TestCase):
                 s=review.snapshot(l,d)
                 self.assertEqual(len(s['rows']),116)
                 self.assertTrue(all(r['actual_route']==r['expected_route'] for r in s['rows']))
-                c=temp/f'{l}-challenge.json';r=temp/f'{l}-review.json';review.write(c,d);review.write(r,self.filled(s))
-                with patch.object(sys,'argv',['review','validate','--language',l,'--challenge',str(c),'--review',str(r),'--output',str(temp/f'{l}-receipt.json')]):
+                c=temp/f'{l}-challenge.json';r=temp/f'{l}-final-review.json';review.write(c,d);review.write(r,self.filled(s))
+                with patch('review.Path.cwd',return_value=temp), patch.object(sys,'argv',['review','validate','--language',l,'--challenge']):
                     self.assertEqual(review.main(),0)
-            with patch.object(sys,'argv',['review','aggregate','--mr-review',str(temp/'mr-review.json'),'--mr-challenge',str(temp/'mr-challenge.json')]):
+                    self.assertTrue((temp/f'{l}-result.json').is_file())
+            with patch('review.Path.cwd',return_value=temp), patch.object(sys,'argv',['review','aggregate','--mr']):
                 self.assertEqual(review.main(),2)
-            with patch.object(sys,'argv',['review','aggregate','--mr-review',str(temp/'mr-review.json'),'--mr-challenge',str(temp/'mr-challenge.json'),'--hi-review',str(temp/'hi-review.json'),'--hi-challenge',str(temp/'hi-challenge.json')]):
+            (temp/'bilingual-result.json').rename(temp/'single-language-result.json')
+            with patch('review.Path.cwd',return_value=temp), patch.object(sys,'argv',['review','aggregate','--mr','--hi']):
                 self.assertEqual(review.main(),0)
+
 
 if __name__=='__main__':unittest.main()

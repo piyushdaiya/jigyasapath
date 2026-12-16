@@ -71,6 +71,29 @@ def request_payload(request):
             "max_tokens": MAX_TOKENS}
 
 
+def markup_or_link(answer):
+    """Equivalent presentation guard with bounded linear markup scan."""
+    if re.search(r"https?://|javascript:|www\.",answer,re.I):
+        return True
+    end=answer.rfind('>')
+    # A valid match must be before the last closing delimiter. Whitespace
+    # segments scanned after distinct "<" characters cannot overlap.
+    offset=answer.find('<')
+    letters='abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZİıſK'
+    while 0<=offset<end:
+        i=offset+1
+        while i<end and answer[i].isspace():
+            i+=1
+        if i<end and answer[i]=='/':
+            i+=1
+            while i<end and answer[i].isspace():
+                i+=1
+        if i<end and answer[i] in letters:
+            return True
+        offset=answer.find('<',offset+1)
+    return False
+
+
 def extract_answer(data):
     try:
         choices = data["choices"]
@@ -88,7 +111,7 @@ def extract_answer(data):
     if not safe_text(answer, 6000):
         raise Hold("response_text")
     # This is a presentation guard, not a child-safety or language-identity classifier.
-    if re.search(r"<\s*/?\s*[a-zA-Z][^>]*>|https?://|javascript:|www\.", answer, re.I):
+    if markup_or_link(answer):
         raise Hold("response_markup_or_link")
     if sum("\u0900" <= ch <= "\u097f" for ch in answer) < 8:
         raise Hold("response_script")
