@@ -46,6 +46,8 @@ jobs:
         run: bash tools/qualify-r3.sh
       - name: P2.1 protected synthetic pilot qualification
         run: bash pilot/qualify.sh
+      - name: Private STEM and independent teacher workflow qualification
+        run: bash tools/qualify-stem.sh
       - name: SonarQube Cloud (same-repository PR and main)
         if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
         uses: SonarSource/sonarqube-scan-action@d209202bc7d53ff1cc128f7f907dac145c9d6ae9 # v8.3.0
@@ -59,12 +61,20 @@ jobs:
           path: |
             .jp-evidence/screens/
             .jp-evidence/visual-candidate.json
+            .jp-evidence/visual-raster-result.json
             .jp-evidence/accessibility.json
             coverage.xml
             coverage-r3/lcov.info
             coverage-r3/coverage-summary.json
             .jp-evidence/p21/lcov.info
             .jp-evidence/p21/coverage.xml
+            .jp-evidence/stem/browser-result.json
+            .jp-evidence/stem/screens/
+            .jp-evidence/stem/performance.json
+            .jp-evidence/stem/coverage.xml
+            .jp-evidence/stem/client.lcov.info
+            .jp-evidence/stem/react-coverage/lcov.info
+            .jp-evidence/stem/react-coverage/coverage-summary.json
           include-hidden-files: true
           if-no-files-found: warn
   secrets:

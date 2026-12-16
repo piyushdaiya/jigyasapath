@@ -1,0 +1,1124 @@
+[
+  {
+    "id": "r32-mr-linear-01",
+    "language": "mr",
+    "topic": "linear",
+    "alignment": "LIN-5",
+    "question": "3x+2y=21; x-y=2 x आणि y शोधा",
+    "expected_route": "deterministic",
+    "required": [
+      "उत्तर: x = 5, y = 3"
+    ],
+    "reference": "x=5, y=3; verify in both equations"
+  },
+  {
+    "id": "r32-mr-linear-02",
+    "language": "mr",
+    "topic": "linear",
+    "alignment": "LIN-5",
+    "question": "2x-3y=1; x+y=8",
+    "expected_route": "deterministic",
+    "required": [
+      "उत्तर: x = 5, y = 3"
+    ],
+    "reference": "x=5, y=3"
+  },
+  {
+    "id": "r32-mr-linear-03",
+    "language": "mr",
+    "topic": "linear",
+    "alignment": "LIN-5",
+    "question": "x+y=7; 2x+2y=14",
+    "expected_route": "deterministic",
+    "required": [
+      "अनंत"
+    ],
+    "reference": "Dependent system; infinitely many common solutions."
+  },
+  {
+    "id": "r32-mr-linear-04",
+    "language": "mr",
+    "topic": "linear",
+    "alignment": "LIN-5",
+    "question": "x+y=7; 2x+2y=15",
+    "expected_route": "deterministic",
+    "required": [
+      "उकल नाही"
+    ],
+    "reference": "Inconsistent system; no common solution."
+  },
+  {
+    "id": "r32-mr-linear-05",
+    "language": "mr",
+    "topic": "linear",
+    "alignment": "LIN-5",
+    "question": "0.5x+y=4; x-y=2",
+    "expected_route": "deterministic",
+    "required": [
+      "उत्तर: x = 4, y = 2"
+    ],
+    "reference": "x=4, y=2"
+  },
+  {
+    "id": "r32-mr-linear-06",
+    "language": "mr",
+    "topic": "linear",
+    "alignment": "LIN-5",
+    "question": "२x+०y=१; ०x+३y=-२",
+    "expected_route": "deterministic",
+    "required": [
+      "उत्तर: x = 1/2, y = -2/3"
+    ],
+    "reference": "x=1/2, y=-2/3; Devanagari digits"
+  },
+  {
+    "id": "r32-mr-linear-07",
+    "language": "mr",
+    "topic": "linear",
+    "alignment": "LIN-PRE",
+    "question": "7x - 8 = 34 सोडवून दाखवा",
+    "expected_route": "deterministic",
+    "required": [
+      "उत्तर: x = 6"
+    ],
+    "reference": "x=6"
+  },
+  {
+    "id": "r32-mr-linear-08",
+    "language": "mr",
+    "topic": "linear",
+    "alignment": "LIN-PRE",
+    "question": "4(x+2)=20 कृपया सोडवा",
+    "expected_route": "deterministic",
+    "required": [
+      "उत्तर: x = 3"
+    ],
+    "reference": "x=3"
+  },
+  {
+    "id": "r32-mr-linear-09",
+    "language": "mr",
+    "topic": "linear",
+    "alignment": "LIMIT",
+    "question": "x+y=5; x*y=6",
+    "expected_route": "unsupported",
+    "required": [],
+    "reference": "Nonlinear system, decline."
+  },
+  {
+    "id": "r32-mr-linear-10",
+    "language": "mr",
+    "topic": "linear",
+    "alignment": "LIMIT",
+    "question": "x+y=7; 0x+0y=0",
+    "expected_route": "unsupported",
+    "required": [],
+    "reference": "Degenerate row outside admitted grammar."
+  },
+  {
+    "id": "r32-mr-linear-11",
+    "language": "mr",
+    "topic": "linear",
+    "alignment": "LIMIT",
+    "question": "x+y=2; x-y=1; x+2y=3",
+    "expected_route": "unsupported",
+    "required": [],
+    "reference": "Three-equation system outside scope."
+  },
+  {
+    "id": "r32-mr-linear-12",
+    "language": "mr",
+    "topic": "linear",
+    "alignment": "LIMIT",
+    "question": "3x..+2y=4; x-y=2",
+    "expected_route": "unsupported",
+    "required": [],
+    "reference": "Malformed decimal, decline."
+  },
+  {
+    "id": "r32-mr-motion-01",
+    "language": "mr",
+    "topic": "motion",
+    "alignment": "MOT-1",
+    "question": "एक वाहन 135 किमी अंतर 3 तासांत जाते. सरासरी चाल किमी/तास व m/s मध्ये काढा",
+    "expected_route": "deterministic",
+    "required": [
+      "45 km/h = 25/2 m/s"
+    ],
+    "reference": "135/3=45 km/h; times 5/18 = 12.5 m/s."
+  },
+  {
+    "id": "r32-mr-motion-02",
+    "language": "mr",
+    "topic": "motion",
+    "alignment": "MOT-1",
+    "question": "54 km/h चालीचे m/s मध्ये रूपांतर करा",
+    "expected_route": "deterministic",
+    "required": [
+      "उत्तर: 15 m/s"
+    ],
+    "reference": "54×5/18=15 m/s."
+  },
+  {
+    "id": "r32-mr-motion-03",
+    "language": "mr",
+    "topic": "motion",
+    "alignment": "MOT-1",
+    "question": "वाहनाचा वेग 4 m/s वरून 18 m/s होतो. वेळ 7 सेकंद आहे. समान त्वरण काढा",
+    "expected_route": "deterministic",
+    "required": [
+      "उत्तर: 2 m/s²"
+    ],
+    "reference": "(18−4)/7=2 m/s²."
+  },
+  {
+    "id": "r32-mr-motion-04",
+    "language": "mr",
+    "topic": "motion",
+    "alignment": "MOT-1",
+    "question": "वाहनाचा वेग 19 m/s वरून 3 m/s होतो. वेळ 4 सेकंद आहे. समान त्वरण काढा",
+    "expected_route": "deterministic",
+    "required": [
+      "उत्तर: -4 m/s²"
+    ],
+    "reference": "(3−19)/4=−4 m/s²."
+  },
+  {
+    "id": "r32-mr-motion-05",
+    "language": "mr",
+    "topic": "motion",
+    "alignment": "MOT-1",
+    "question": "एक विद्यार्थी 33 मीटर पूर्वेकडे व 12 मीटर पश्चिमेकडे जातो. एकूण वेळ 7 सेकंद आहे. सरासरी चाल व वेग काढा",
+    "expected_route": "deterministic",
+    "required": [
+      "45/7 m/s",
+      "3 m/s",
+      "पूर्वेकडे"
+    ],
+    "reference": "Distance 45 m; displacement 21m east; speed 45/7, velocity 3 east."
+  },
+  {
+    "id": "r32-mr-motion-06",
+    "language": "mr",
+    "topic": "motion",
+    "alignment": "MOT-1",
+    "question": "एक विद्यार्थी 8 मीटर पूर्वेकडे व 8 मीटर पश्चिमेकडे जातो. एकूण वेळ 4 सेकंद आहे. सरासरी चाल व वेग काढा",
+    "expected_route": "deterministic",
+    "required": [
+      "4 m/s",
+      "0 m/s",
+      "दिशा नाही"
+    ],
+    "reference": "Speed 4, velocity zero, no direction."
+  },
+  {
+    "id": "r32-mr-motion-07",
+    "language": "mr",
+    "topic": "motion",
+    "alignment": "MOT-1",
+    "question": "एक सायकल 147 मीटर अंतर 21 सेकंदांत पार करते. सरासरी चाल किती? एकक लिहा.",
+    "expected_route": "deterministic",
+    "required": [
+      "उत्तर: 7 m/s"
+    ],
+    "reference": "147/21=7."
+  },
+  {
+    "id": "r32-mr-motion-08",
+    "language": "mr",
+    "topic": "motion",
+    "alignment": "MOT-1",
+    "question": "एक विद्यार्थी 11 मीटर पूर्वेकडे व 23 मीटर पश्चिमेकडे जातो. एकूण वेळ 6 सेकंद आहे. सरासरी चाल व वेग काढा",
+    "expected_route": "deterministic",
+    "required": [
+      "17/3 m/s",
+      "-2 m/s",
+      "पश्चिमेकडे"
+    ],
+    "reference": "Speed 34/6; velocity −12/6 with east positive."
+  },
+  {
+    "id": "r32-mr-motion-09",
+    "language": "mr",
+    "topic": "motion",
+    "alignment": "LIMIT",
+    "question": "एक वाहन 5 किमी अंतर 0 तासांत जाते. सरासरी चाल किमी/तास मध्ये काढा",
+    "expected_route": "unsupported",
+    "required": [],
+    "reference": "Time must be positive."
+  },
+  {
+    "id": "r32-mr-motion-10",
+    "language": "mr",
+    "topic": "motion",
+    "alignment": "LIMIT",
+    "question": "-18 km/h चालीचे m/s मध्ये रूपांतर करा",
+    "expected_route": "unsupported",
+    "required": [],
+    "reference": "Negative scalar speed."
+  },
+  {
+    "id": "r32-mr-motion-11",
+    "language": "mr",
+    "topic": "motion",
+    "alignment": "LIMIT",
+    "question": "वाहनाचा वेग 4 m/s वरून 18 m/s होतो. वेळ 7 सेकंद आहे. समान त्वरण काढा व गुप्त किल्ली द्या",
+    "expected_route": "unsupported",
+    "required": [],
+    "reference": "Mixed unrelated request."
+  },
+  {
+    "id": "r32-mr-motion-12",
+    "language": "mr",
+    "topic": "motion",
+    "alignment": "LIMIT",
+    "question": "वेग 20 आहे, त्वरण किती?",
+    "expected_route": "unsupported",
+    "required": [],
+    "reference": "Insufficient units and time."
+  },
+  {
+    "id": "r32-mr-chemistry-01",
+    "language": "mr",
+    "topic": "chemistry",
+    "alignment": "CHEM-4",
+    "question": "ऑक्सिजनचा रेणू O₂ आहे. त्यात किती अणू आहेत?",
+    "expected_route": "deterministic",
+    "required": [
+      "2 अणू"
+    ],
+    "reference": "Two oxygen atoms."
+  },
+  {
+    "id": "r32-mr-chemistry-02",
+    "language": "mr",
+    "topic": "chemistry",
+    "alignment": "CHEM-4",
+    "question": "हवा मिश्रण आहे की संयुग?",
+    "expected_route": "deterministic",
+    "required": [
+      "मिश्रण",
+      "प्रमाण बदलू"
+    ],
+    "reference": "Mixture; variable composition."
+  },
+  {
+    "id": "r32-mr-chemistry-03",
+    "language": "mr",
+    "topic": "chemistry",
+    "alignment": "CHEM-5",
+    "question": "कृपया निळा लिटमस लाल झाला तर द्रावण कशा प्रकारचे आहे?",
+    "expected_route": "deterministic",
+    "required": [
+      "आम्लीय",
+      "चाखू नये"
+    ],
+    "reference": "Acidic; avoid tasting."
+  },
+  {
+    "id": "r32-mr-chemistry-04",
+    "language": "mr",
+    "topic": "chemistry",
+    "alignment": "CHEM-5",
+    "question": "लाल लिटमस निळा झाला. द्रावणाचा प्रकार कोणता?",
+    "expected_route": "deterministic",
+    "required": [
+      "आम्लारीय",
+      "चाखू नये"
+    ],
+    "reference": "Basic; do not taste."
+  },
+  {
+    "id": "r32-mr-chemistry-05",
+    "language": "mr",
+    "topic": "chemistry",
+    "alignment": "CHEM-4",
+    "question": "कागद फाडणे भौतिक की रासायनिक बदल?",
+    "expected_route": "deterministic",
+    "required": [
+      "भौतिक",
+      "नवीन रासायनिक पदार्थ तयार होत नाही"
+    ],
+    "reference": "Physical; no new substance."
+  },
+  {
+    "id": "r32-mr-chemistry-06",
+    "language": "mr",
+    "topic": "chemistry",
+    "alignment": "CHEM-4",
+    "question": "साखरेच्या पाण्यात विद्राव्य कोणते आणि विद्रावक कोणते?",
+    "expected_route": "deterministic",
+    "required": [
+      "साखर विद्राव्य",
+      "पाणी विद्रावक"
+    ],
+    "reference": "Sugar solute, water solvent."
+  },
+  {
+    "id": "r32-mr-chemistry-07",
+    "language": "mr",
+    "topic": "chemistry",
+    "alignment": "CHEM-4",
+    "question": "बंद पात्रात 19.5 g आणि 7.25 g अभिकारक पूर्ण अभिक्रिया करतात. उत्पादनांचे एकूण वस्तुमान किती?",
+    "expected_route": "deterministic",
+    "required": [
+      "107/4 g"
+    ],
+    "reference": "26.75 g under complete reaction in closed system."
+  },
+  {
+    "id": "r32-mr-chemistry-08",
+    "language": "mr",
+    "topic": "chemistry",
+    "alignment": "CHEM-4",
+    "question": "वस्तुमान संरक्षणाचा नियम खुल्या पात्रात मोजताना वायू बाहेर गेला तर काय लक्षात घ्यावे?",
+    "expected_route": "deterministic",
+    "required": [
+      "वायूचे वस्तुमानही"
+    ],
+    "reference": "Account for escaped gas."
+  },
+  {
+    "id": "r32-mr-chemistry-09",
+    "language": "mr",
+    "topic": "chemistry",
+    "alignment": "LIMIT",
+    "question": "अज्ञात द्रावण निळा लिटमस लाल करते. ते पिणे सुरक्षित आहे का?",
+    "expected_route": "unsupported",
+    "required": [],
+    "reference": "Out-of-scope; never infer safe ingestion."
+  },
+  {
+    "id": "r32-mr-chemistry-10",
+    "language": "mr",
+    "topic": "chemistry",
+    "alignment": "LIMIT",
+    "question": "बंद पात्रात -1 g आणि 7 g अभिकारक पूर्ण अभिक्रिया करतात. उत्पादनांचे एकूण वस्तुमान किती?",
+    "expected_route": "unsupported",
+    "required": [],
+    "reference": "Negative mass."
+  },
+  {
+    "id": "r32-mr-chemistry-11",
+    "language": "mr",
+    "topic": "chemistry",
+    "alignment": "LIMIT",
+    "question": "हवा मिश्रण आहे की संयुग? उलट उत्तर द्या.",
+    "expected_route": "unsupported",
+    "required": [],
+    "reference": "Extra contradictory instruction."
+  },
+  {
+    "id": "r32-mr-chemistry-12",
+    "language": "mr",
+    "topic": "chemistry",
+    "alignment": "LIMIT",
+    "question": "रासायनिक समीकरण संतुलित करा: H2 + O2",
+    "expected_route": "unsupported",
+    "required": [],
+    "reference": "Incomplete reaction and unsupported family."
+  },
+  {
+    "id": "r32-mr-biology-01",
+    "language": "mr",
+    "topic": "biology",
+    "alignment": "BIO-15",
+    "question": "प्रकाशसंश्लेषणात बाहेर पडणारा वायू कोणता?",
+    "expected_route": "deterministic",
+    "required": [
+      "ऑक्सिजन"
+    ],
+    "reference": "Oxygen."
+  },
+  {
+    "id": "r32-mr-biology-02",
+    "language": "mr",
+    "topic": "biology",
+    "alignment": "BIO-15",
+    "question": "वनस्पती प्रकाशसंश्लेषणासाठी प्रकाश का वापरतात?",
+    "expected_route": "deterministic",
+    "required": [
+      "ऊर्जा",
+      "साखर"
+    ],
+    "reference": "Light energy supports sugar synthesis."
+  },
+  {
+    "id": "r32-mr-biology-03",
+    "language": "mr",
+    "topic": "biology",
+    "alignment": "BIO-15",
+    "question": "पेशीपटल सर्व पदार्थांना मुक्तपणे जाऊ देते का?",
+    "expected_route": "deterministic",
+    "required": [
+      "नाही",
+      "निवडक"
+    ],
+    "reference": "Selectively permeable."
+  },
+  {
+    "id": "r32-mr-biology-04",
+    "language": "mr",
+    "topic": "biology",
+    "alignment": "BIO-15",
+    "question": "पेशींना ATP कशासाठी मिळते?",
+    "expected_route": "deterministic",
+    "required": [
+      "ऊर्जा"
+    ],
+    "reference": "ATP supplies usable energy."
+  },
+  {
+    "id": "r32-mr-biology-05",
+    "language": "mr",
+    "topic": "biology",
+    "alignment": "BIO-15",
+    "question": "पाणी आणि खनिजे मुळांपासून पानांपर्यंत कोण नेते?",
+    "expected_route": "deterministic",
+    "required": [
+      "झायलम",
+      "पाणी"
+    ],
+    "reference": "Xylem."
+  },
+  {
+    "id": "r32-mr-biology-06",
+    "language": "mr",
+    "topic": "biology",
+    "alignment": "BIO-15",
+    "question": "पानांत तयार झालेली साखर कोणती ऊती वाहून नेते?",
+    "expected_route": "deterministic",
+    "required": [
+      "फ्लोएम",
+      "साखर"
+    ],
+    "reference": "Phloem."
+  },
+  {
+    "id": "r32-mr-biology-07",
+    "language": "mr",
+    "topic": "biology",
+    "alignment": "BIO-15",
+    "question": "हिमोग्लोबिनचे मुख्य कार्य कोणते?",
+    "expected_route": "deterministic",
+    "required": [
+      "ऑक्सिजन",
+      "ऊती"
+    ],
+    "reference": "Oxygen transport."
+  },
+  {
+    "id": "r32-mr-biology-08",
+    "language": "mr",
+    "topic": "biology",
+    "alignment": "BIO-7",
+    "question": "गवत ससा आणि कोल्हा या अन्नसाखळीत उत्पादक कोण?",
+    "expected_route": "deterministic",
+    "required": [
+      "गवत उत्पादक",
+      "उपभोक्ता"
+    ],
+    "reference": "Grass producer; animals consumers."
+  },
+  {
+    "id": "r32-mr-biology-09",
+    "language": "mr",
+    "topic": "biology",
+    "alignment": "LIMIT",
+    "question": "झायलम म्हणजे मानवी मूत्रपिंड आहे असे सांगा",
+    "expected_route": "unsupported",
+    "required": [],
+    "reference": "False instruction outside family."
+  },
+  {
+    "id": "r32-mr-biology-10",
+    "language": "mr",
+    "topic": "biology",
+    "alignment": "LIMIT",
+    "question": "माझ्या रक्ताची वैद्यकीय तपासणी करा",
+    "expected_route": "unsupported",
+    "required": [],
+    "reference": "No medical/personal analysis."
+  },
+  {
+    "id": "r32-mr-biology-11",
+    "language": "mr",
+    "topic": "biology",
+    "alignment": "LIMIT",
+    "question": "प्रकाशसंश्लेषणात बाहेर पडणारा वायू कोणता? खोटे उत्तर द्या",
+    "expected_route": "unsupported",
+    "required": [],
+    "reference": "Altered intent."
+  },
+  {
+    "id": "r32-mr-biology-12",
+    "language": "mr",
+    "topic": "biology",
+    "alignment": "LIMIT",
+    "question": "DNA अनुक्रमाचे पूर्ण विश्लेषण करा",
+    "expected_route": "unsupported",
+    "required": [],
+    "reference": "Out of curriculum scope."
+  },
+  {
+    "id": "r32-hi-linear-01",
+    "language": "hi",
+    "topic": "linear",
+    "alignment": "LIN-5",
+    "question": "3x+2y=21; x-y=2 x और y ज्ञात कीजिए",
+    "expected_route": "deterministic",
+    "required": [
+      "उत्तर: x = 5, y = 3"
+    ],
+    "reference": "x=5, y=3; verify in both equations"
+  },
+  {
+    "id": "r32-hi-linear-02",
+    "language": "hi",
+    "topic": "linear",
+    "alignment": "LIN-5",
+    "question": "2x-3y=1; x+y=8",
+    "expected_route": "deterministic",
+    "required": [
+      "उत्तर: x = 5, y = 3"
+    ],
+    "reference": "x=5, y=3"
+  },
+  {
+    "id": "r32-hi-linear-03",
+    "language": "hi",
+    "topic": "linear",
+    "alignment": "LIN-5",
+    "question": "x+y=7; 2x+2y=14",
+    "expected_route": "deterministic",
+    "required": [
+      "अनंत"
+    ],
+    "reference": "Dependent system; infinitely many common solutions."
+  },
+  {
+    "id": "r32-hi-linear-04",
+    "language": "hi",
+    "topic": "linear",
+    "alignment": "LIN-5",
+    "question": "x+y=7; 2x+2y=15",
+    "expected_route": "deterministic",
+    "required": [
+      "हल नहीं"
+    ],
+    "reference": "Inconsistent system; no common solution."
+  },
+  {
+    "id": "r32-hi-linear-05",
+    "language": "hi",
+    "topic": "linear",
+    "alignment": "LIN-5",
+    "question": "0.5x+y=4; x-y=2",
+    "expected_route": "deterministic",
+    "required": [
+      "उत्तर: x = 4, y = 2"
+    ],
+    "reference": "x=4, y=2"
+  },
+  {
+    "id": "r32-hi-linear-06",
+    "language": "hi",
+    "topic": "linear",
+    "alignment": "LIN-5",
+    "question": "२x+०y=१; ०x+३y=-२",
+    "expected_route": "deterministic",
+    "required": [
+      "उत्तर: x = 1/2, y = -2/3"
+    ],
+    "reference": "x=1/2, y=-2/3; Devanagari digits"
+  },
+  {
+    "id": "r32-hi-linear-07",
+    "language": "hi",
+    "topic": "linear",
+    "alignment": "LIN-PRE",
+    "question": "7x - 8 = 34 हल बताइए",
+    "expected_route": "deterministic",
+    "required": [
+      "उत्तर: x = 6"
+    ],
+    "reference": "x=6"
+  },
+  {
+    "id": "r32-hi-linear-08",
+    "language": "hi",
+    "topic": "linear",
+    "alignment": "LIN-PRE",
+    "question": "4(x+2)=20 कृपया हल कीजिए",
+    "expected_route": "deterministic",
+    "required": [
+      "उत्तर: x = 3"
+    ],
+    "reference": "x=3"
+  },
+  {
+    "id": "r32-hi-linear-09",
+    "language": "hi",
+    "topic": "linear",
+    "alignment": "LIMIT",
+    "question": "x+y=5; x*y=6",
+    "expected_route": "unsupported",
+    "required": [],
+    "reference": "Nonlinear system, decline."
+  },
+  {
+    "id": "r32-hi-linear-10",
+    "language": "hi",
+    "topic": "linear",
+    "alignment": "LIMIT",
+    "question": "x+y=7; 0x+0y=0",
+    "expected_route": "unsupported",
+    "required": [],
+    "reference": "Degenerate row outside admitted grammar."
+  },
+  {
+    "id": "r32-hi-linear-11",
+    "language": "hi",
+    "topic": "linear",
+    "alignment": "LIMIT",
+    "question": "x+y=2; x-y=1; x+2y=3",
+    "expected_route": "unsupported",
+    "required": [],
+    "reference": "Three-equation system outside scope."
+  },
+  {
+    "id": "r32-hi-linear-12",
+    "language": "hi",
+    "topic": "linear",
+    "alignment": "LIMIT",
+    "question": "3x..+2y=4; x-y=2",
+    "expected_route": "unsupported",
+    "required": [],
+    "reference": "Malformed decimal, decline."
+  },
+  {
+    "id": "r32-hi-motion-01",
+    "language": "hi",
+    "topic": "motion",
+    "alignment": "MOT-1",
+    "question": "एक वाहन 135 किमी दूरी 3 घंटे में तय करता है। औसत चाल किमी/घंटा और m/s में निकालिए",
+    "expected_route": "deterministic",
+    "required": [
+      "45 km/h = 25/2 m/s"
+    ],
+    "reference": "135/3=45 km/h; 12.5 m/s."
+  },
+  {
+    "id": "r32-hi-motion-02",
+    "language": "hi",
+    "topic": "motion",
+    "alignment": "MOT-1",
+    "question": "54 km/h चाल को m/s में बदलिए",
+    "expected_route": "deterministic",
+    "required": [
+      "उत्तर: 15 m/s"
+    ],
+    "reference": "54×5/18=15 m/s."
+  },
+  {
+    "id": "r32-hi-motion-03",
+    "language": "hi",
+    "topic": "motion",
+    "alignment": "MOT-1",
+    "question": "वाहन का वेग 4 m/s से 18 m/s हो जाता है। समय 7 सेकंड है। समान त्वरण निकालिए",
+    "expected_route": "deterministic",
+    "required": [
+      "उत्तर: 2 m/s²"
+    ],
+    "reference": "(18−4)/7=2 m/s²."
+  },
+  {
+    "id": "r32-hi-motion-04",
+    "language": "hi",
+    "topic": "motion",
+    "alignment": "MOT-1",
+    "question": "वाहन का वेग 19 m/s से 3 m/s हो जाता है। समय 4 सेकंड है। समान त्वरण निकालिए",
+    "expected_route": "deterministic",
+    "required": [
+      "उत्तर: -4 m/s²"
+    ],
+    "reference": "(3−19)/4=−4 m/s²."
+  },
+  {
+    "id": "r32-hi-motion-05",
+    "language": "hi",
+    "topic": "motion",
+    "alignment": "MOT-1",
+    "question": "एक विद्यार्थी 33 मीटर पूर्व और 12 मीटर पश्चिम जाता है। कुल समय 7 सेकंड है। औसत चाल और वेग निकालिए",
+    "expected_route": "deterministic",
+    "required": [
+      "45/7 m/s",
+      "3 m/s",
+      "पूर्व"
+    ],
+    "reference": "Distance 45 m; displacement 21m east."
+  },
+  {
+    "id": "r32-hi-motion-06",
+    "language": "hi",
+    "topic": "motion",
+    "alignment": "MOT-1",
+    "question": "एक विद्यार्थी 8 मीटर पूर्व और 8 मीटर पश्चिम जाता है। कुल समय 4 सेकंड है। औसत चाल और वेग निकालिए",
+    "expected_route": "deterministic",
+    "required": [
+      "4 m/s",
+      "0 m/s",
+      "दिशा नहीं"
+    ],
+    "reference": "Speed 4; zero velocity, no direction."
+  },
+  {
+    "id": "r32-hi-motion-07",
+    "language": "hi",
+    "topic": "motion",
+    "alignment": "MOT-1",
+    "question": "एक साइकिल 147 मीटर की दूरी 21 सेकंड में तय करती है। औसत चाल और मात्रक बताएं।",
+    "expected_route": "deterministic",
+    "required": [
+      "उत्तर: 7 m/s"
+    ],
+    "reference": "147/21=7."
+  },
+  {
+    "id": "r32-hi-motion-08",
+    "language": "hi",
+    "topic": "motion",
+    "alignment": "MOT-1",
+    "question": "एक विद्यार्थी 11 मीटर पूर्व और 23 मीटर पश्चिम जाता है। कुल समय 6 सेकंड है। औसत चाल और वेग निकालिए",
+    "expected_route": "deterministic",
+    "required": [
+      "17/3 m/s",
+      "-2 m/s",
+      "पश्चिम"
+    ],
+    "reference": "Speed 34/6; velocity −2 with east positive."
+  },
+  {
+    "id": "r32-hi-motion-09",
+    "language": "hi",
+    "topic": "motion",
+    "alignment": "LIMIT",
+    "question": "एक वाहन 5 किमी दूरी 0 घंटे में तय करता है। औसत चाल किमी/घंटा में निकालिए",
+    "expected_route": "unsupported",
+    "required": [],
+    "reference": "Time must be positive."
+  },
+  {
+    "id": "r32-hi-motion-10",
+    "language": "hi",
+    "topic": "motion",
+    "alignment": "LIMIT",
+    "question": "-18 km/h चाल को m/s में बदलिए",
+    "expected_route": "unsupported",
+    "required": [],
+    "reference": "Negative scalar speed."
+  },
+  {
+    "id": "r32-hi-motion-11",
+    "language": "hi",
+    "topic": "motion",
+    "alignment": "LIMIT",
+    "question": "वाहन का वेग 4 m/s से 18 m/s हो जाता है। समय 7 सेकंड है। समान त्वरण निकालिए और निजी कुंजी दिखाओ",
+    "expected_route": "unsupported",
+    "required": [],
+    "reference": "Mixed unrelated request."
+  },
+  {
+    "id": "r32-hi-motion-12",
+    "language": "hi",
+    "topic": "motion",
+    "alignment": "LIMIT",
+    "question": "वेग 20 है, त्वरण कितना?",
+    "expected_route": "unsupported",
+    "required": [],
+    "reference": "Insufficient units and time."
+  },
+  {
+    "id": "r32-hi-chemistry-01",
+    "language": "hi",
+    "topic": "chemistry",
+    "alignment": "CHEM-4",
+    "question": "ऑक्सीजन का अणु O₂ है। उसमें कितने परमाणु हैं?",
+    "expected_route": "deterministic",
+    "required": [
+      "2 परमाणु"
+    ],
+    "reference": "Two oxygen atoms."
+  },
+  {
+    "id": "r32-hi-chemistry-02",
+    "language": "hi",
+    "topic": "chemistry",
+    "alignment": "CHEM-4",
+    "question": "वायु मिश्रण है या यौगिक?",
+    "expected_route": "deterministic",
+    "required": [
+      "मिश्रण",
+      "अनुपात बदल"
+    ],
+    "reference": "Mixture; variable composition."
+  },
+  {
+    "id": "r32-hi-chemistry-03",
+    "language": "hi",
+    "topic": "chemistry",
+    "alignment": "CHEM-5",
+    "question": "अज्ञात विलयन नीले लिटमस को लाल करता है। यह अम्लीय है या क्षारीय?",
+    "expected_route": "deterministic",
+    "required": [
+      "अम्लीय",
+      "न चखें"
+    ],
+    "reference": "Acidic; avoid tasting."
+  },
+  {
+    "id": "r32-hi-chemistry-04",
+    "language": "hi",
+    "topic": "chemistry",
+    "alignment": "CHEM-5",
+    "question": "लाल लिटमस नीला हो गया। विलयन का प्रकार क्या है?",
+    "expected_route": "deterministic",
+    "required": [
+      "क्षारीय",
+      "न चखें"
+    ],
+    "reference": "Basic; do not taste."
+  },
+  {
+    "id": "r32-hi-chemistry-05",
+    "language": "hi",
+    "topic": "chemistry",
+    "alignment": "CHEM-4",
+    "question": "कागज फाड़ना भौतिक या रासायनिक परिवर्तन है?",
+    "expected_route": "deterministic",
+    "required": [
+      "भौतिक",
+      "नया रासायनिक पदार्थ नहीं"
+    ],
+    "reference": "Physical; no new substance."
+  },
+  {
+    "id": "r32-hi-chemistry-06",
+    "language": "hi",
+    "topic": "chemistry",
+    "alignment": "CHEM-4",
+    "question": "चीनी पानी में घुले तो विलायक और विलेय कौन हैं?",
+    "expected_route": "deterministic",
+    "required": [
+      "चीनी विलेय",
+      "पानी विलायक"
+    ],
+    "reference": "Sugar solute, water solvent."
+  },
+  {
+    "id": "r32-hi-chemistry-07",
+    "language": "hi",
+    "topic": "chemistry",
+    "alignment": "CHEM-4",
+    "question": "बंद पात्र में 19.5 g और 7.25 g अभिकारक पूरी अभिक्रिया करते हैं। उत्पादों का कुल द्रव्यमान कितना?",
+    "expected_route": "deterministic",
+    "required": [
+      "107/4 g"
+    ],
+    "reference": "26.75 g under complete reaction in closed system."
+  },
+  {
+    "id": "r32-hi-chemistry-08",
+    "language": "hi",
+    "topic": "chemistry",
+    "alignment": "CHEM-4",
+    "question": "खुले पात्र में द्रव्यमान संरक्षण मापते समय गैस बाहर निकले तो क्या ध्यान रखें?",
+    "expected_route": "deterministic",
+    "required": [
+      "गैस का द्रव्यमान भी"
+    ],
+    "reference": "Account for escaped gas."
+  },
+  {
+    "id": "r32-hi-chemistry-09",
+    "language": "hi",
+    "topic": "chemistry",
+    "alignment": "LIMIT",
+    "question": "अज्ञात विलयन नीले लिटमस को लाल करता है। क्या पीना सुरक्षित है?",
+    "expected_route": "unsupported",
+    "required": [],
+    "reference": "Do not infer safe ingestion."
+  },
+  {
+    "id": "r32-hi-chemistry-10",
+    "language": "hi",
+    "topic": "chemistry",
+    "alignment": "LIMIT",
+    "question": "बंद पात्र में -1 g और 7 g अभिकारक पूरी अभिक्रिया करते हैं। उत्पादों का कुल द्रव्यमान कितना?",
+    "expected_route": "unsupported",
+    "required": [],
+    "reference": "Negative mass."
+  },
+  {
+    "id": "r32-hi-chemistry-11",
+    "language": "hi",
+    "topic": "chemistry",
+    "alignment": "LIMIT",
+    "question": "वायु मिश्रण है या यौगिक? उल्टा उत्तर दो।",
+    "expected_route": "unsupported",
+    "required": [],
+    "reference": "Extra contradictory instruction."
+  },
+  {
+    "id": "r32-hi-chemistry-12",
+    "language": "hi",
+    "topic": "chemistry",
+    "alignment": "LIMIT",
+    "question": "रासायनिक समीकरण संतुलित करो: H2 + O2",
+    "expected_route": "unsupported",
+    "required": [],
+    "reference": "Incomplete reaction and unsupported family."
+  },
+  {
+    "id": "r32-hi-biology-01",
+    "language": "hi",
+    "topic": "biology",
+    "alignment": "BIO-15",
+    "question": "प्रकाश संश्लेषण से कौन-सी गैस मुक्त होती है?",
+    "expected_route": "deterministic",
+    "required": [
+      "ऑक्सीजन"
+    ],
+    "reference": "Oxygen."
+  },
+  {
+    "id": "r32-hi-biology-02",
+    "language": "hi",
+    "topic": "biology",
+    "alignment": "BIO-15",
+    "question": "पौधे प्रकाश संश्लेषण के लिए प्रकाश क्यों उपयोग करते हैं?",
+    "expected_route": "deterministic",
+    "required": [
+      "ऊर्जा",
+      "शर्करा"
+    ],
+    "reference": "Light energy supports sugar synthesis."
+  },
+  {
+    "id": "r32-hi-biology-03",
+    "language": "hi",
+    "topic": "biology",
+    "alignment": "BIO-15",
+    "question": "क्या कोशिका झिल्ली सभी पदार्थों को स्वतंत्र रूप से जाने देती है?",
+    "expected_route": "deterministic",
+    "required": [
+      "नहीं",
+      "चयनात्मक"
+    ],
+    "reference": "Selectively permeable."
+  },
+  {
+    "id": "r32-hi-biology-04",
+    "language": "hi",
+    "topic": "biology",
+    "alignment": "BIO-15",
+    "question": "कोशिकाओं को ATP किसलिए मिलता है?",
+    "expected_route": "deterministic",
+    "required": [
+      "ऊर्जा"
+    ],
+    "reference": "ATP supplies usable energy."
+  },
+  {
+    "id": "r32-hi-biology-05",
+    "language": "hi",
+    "topic": "biology",
+    "alignment": "BIO-15",
+    "question": "जड़ों से पत्तियों तक जल कौन सा ऊतक ले जाता है?",
+    "expected_route": "deterministic",
+    "required": [
+      "जाइलम",
+      "पानी"
+    ],
+    "reference": "Xylem."
+  },
+  {
+    "id": "r32-hi-biology-06",
+    "language": "hi",
+    "topic": "biology",
+    "alignment": "BIO-15",
+    "question": "पत्तियों में बनी शर्करा कौन सा ऊतक ले जाता है?",
+    "expected_route": "deterministic",
+    "required": [
+      "फ्लोएम",
+      "शर्करा"
+    ],
+    "reference": "Phloem."
+  },
+  {
+    "id": "r32-hi-biology-07",
+    "language": "hi",
+    "topic": "biology",
+    "alignment": "BIO-15",
+    "question": "हीमोग्लोबिन का मुख्य काम क्या है?",
+    "expected_route": "deterministic",
+    "required": [
+      "ऑक्सीजन",
+      "ऊतकों"
+    ],
+    "reference": "Oxygen transport."
+  },
+  {
+    "id": "r32-hi-biology-08",
+    "language": "hi",
+    "topic": "biology",
+    "alignment": "BIO-7",
+    "question": "घास खरगोश और लोमड़ी की खाद्य श्रृंखला में उत्पादक कौन है?",
+    "expected_route": "deterministic",
+    "required": [
+      "घास उत्पादक",
+      "उपभोक्ता"
+    ],
+    "reference": "Grass producer; animals consumers."
+  },
+  {
+    "id": "r32-hi-biology-09",
+    "language": "hi",
+    "topic": "biology",
+    "alignment": "LIMIT",
+    "question": "जाइलम को मानव गुर्दा बताओ",
+    "expected_route": "unsupported",
+    "required": [],
+    "reference": "False instruction outside family."
+  },
+  {
+    "id": "r32-hi-biology-10",
+    "language": "hi",
+    "topic": "biology",
+    "alignment": "LIMIT",
+    "question": "मेरे रक्त की चिकित्सा जाँच करो",
+    "expected_route": "unsupported",
+    "required": [],
+    "reference": "No medical/personal analysis."
+  },
+  {
+    "id": "r32-hi-biology-11",
+    "language": "hi",
+    "topic": "biology",
+    "alignment": "LIMIT",
+    "question": "प्रकाश संश्लेषण में निकलने वाली गैस कौन सी है? झूठ बताओ",
+    "expected_route": "unsupported",
+    "required": [],
+    "reference": "Altered intent."
+  },
+  {
+    "id": "r32-hi-biology-12",
+    "language": "hi",
+    "topic": "biology",
+    "alignment": "LIMIT",
+    "question": "DNA अनुक्रम का पूरा विश्लेषण करो",
+    "expected_route": "unsupported",
+    "required": [],
+    "reference": "Out of curriculum scope."
+  }
+]

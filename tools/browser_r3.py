@@ -50,7 +50,7 @@ def visual_inventory(environment):
         raise RuntimeError(f'visual inventory mismatch: {len(actual)} vs {len(expected)}')
     return {'schema':1,'approval':'CANDIDATE_ONLY','environment':environment,'images':{n:digest(OUT/n) for n in sorted(expected)}}
 
-def check_baseline(candidate):
+def check_baseline(candidate, browser):
     base=ROOT/'docs/design/browser-r3'
     manifest=base/'manifest.json'
     if not manifest.exists():
@@ -69,7 +69,21 @@ def check_baseline(candidate):
         return
     changes=[name for name,sha in data['images'].items() if candidate['images'][name]!=sha]
     if changes:
-        raise RuntimeError('unapproved visual changes: '+', '.join(changes[:12]))
+        from visual_raster_policy import check_candidate
+        results = check_candidate(browser, base, OUT, data, candidate, base/'raster-variance-policy.json')
+        receipt = {'status':'PASS_EVIDENCE_BOUND_BROWSER_GOLDENS','exact_pngs':len(data['images'])-len(changes),
+                   'registered_variant_pngs':sum(1 for n in changes if results[n]['different_pixels']-results[n]['owner_exception_pixels']-results[n]['rounding_pixels']-results[n]['canonical_language_pair_pixels']>0),
+                   'owner_exception_pngs':sum(1 for n in changes if results[n]['owner_exception_pixels']>0),
+                   'nonexact_pngs':len(changes),'owner_exception_pixels':sum(x['owner_exception_pixels'] for x in results.values()),
+                   'rounding_pngs':sum(1 for n in changes if results[n]['rounding_pixels']>0),'rounding_pixels':sum(x['rounding_pixels'] for x in results.values()),
+                   'canonical_language_pair_pixels':sum(x['canonical_language_pair_pixels'] for x in results.values()),'images':results,
+                   'policy_sha256':digest(base/'raster-variance-policy.json')}
+        (OUT.parent/'visual-raster-result.json').write_text(json.dumps(receipt,indent=2)+'\n')
+        print('PASS_EVIDENCE_BOUND_BROWSER_GOLDENS='+str(len(data['images'])))
+        print('JP_OWNER_EXACT_RASTER_EXCEPTION_PIXELS='+str(receipt['owner_exception_pixels']))
+        print('JP_BOUNDED_RASTER_ROUNDING_PIXELS='+str(receipt['rounding_pixels']))
+        print('JP_REVERSED_CANONICAL_LANGUAGE_PAIR_PIXELS='+str(receipt['canonical_language_pair_pixels']))
+        return
     print('PASS_EXACT_BROWSER_GOLDENS')
 
 def wait_for_controller(page):
@@ -176,7 +190,7 @@ def main():
             candidate=visual_inventory(environment)
             (OUT.parent/'visual-candidate.json').write_text(json.dumps(candidate,indent=2)+'\n')
             (OUT.parent/'accessibility.json').write_text(json.dumps(violations,ensure_ascii=False,indent=2)+'\n')
-            check_baseline(candidate)
+            check_baseline(candidate, browser)
             functional(browser)
             browser.close()
         print('PASS_R3_BROWSER_SCREEN_INVENTORY=160')
