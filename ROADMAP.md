@@ -1,4 +1,4 @@
-# JigyasaPath roadmap
+# Roadmap
 
 **Effective scope alignment: 2026-12-17.** The [POC scope](docs/POC-SCOPE.md) is the authoritative product objective and acceptance contract. Planning targets are not release claims. Deliver coherent working increments; no supporting platform milestone is a substitute for proving the AI tutor.
 
