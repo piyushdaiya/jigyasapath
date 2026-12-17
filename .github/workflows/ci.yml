@@ -55,6 +55,8 @@ jobs:
         run: bash tools/qualify-r6.sh
       - name: R6-C Access assertion and Unix ingress qualification
         run: bash tools/qualify-r6c.sh
+      - name: R6-D verified model-step fixture qualification
+        run: bash tools/qualify-r6d.sh
       - name: SonarQube Cloud (same-repository PR and main)
         if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
         uses: SonarSource/sonarqube-scan-action@d209202bc7d53ff1cc128f7f907dac145c9d6ae9 # v8.3.0
@@ -91,6 +93,8 @@ jobs:
             .jp-evidence/r6c/screens/
             .jp-evidence/r6c/coverage.xml
             .jp-evidence/r6c/performance.json
+            .jp-evidence/r6d/coverage.xml
+            .jp-evidence/r6d/screens/
           include-hidden-files: true
           if-no-files-found: warn
   secrets:

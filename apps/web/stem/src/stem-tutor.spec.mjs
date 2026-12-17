@@ -52,3 +52,11 @@ describe('private StemTutor synthetic component cases',()=>{
    await render('hi');expect(select('.stem-stack aside')??host).toBeTruthy();expect(host.textContent).toContain('नमूने उपलब्ध नहीं');
  });
 });
+
+it('distinguishes verified model steps and safe fallback without changing student workflow',async()=>{
+ await render('hi');await click('.stem-samples button');
+ send.mockResolvedValueOnce(response({...answer,route:'verified-generated',model_calls:1,gateway_attempts:1}));
+ await submit();expect(select('.stem-route').textContent).toContain('AI चरण');expect(select('.stem-steps').textContent).toContain('2x = 4');
+ await click('.stem-samples button');send.mockResolvedValueOnce(response({...answer,route:'fallback',model_calls:0,gateway_attempts:1}));
+ await submit();expect(select('.stem-route').textContent).toContain('AI उत्तर नहीं');expect(select('.stem-answer').textContent).toContain('x = 2');
+});

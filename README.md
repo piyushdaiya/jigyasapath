@@ -20,7 +20,7 @@ Development POC; not an authorized educational release.
 - **Deployment:** the historical public R3 demo is separately scoped. The protected hosted AI application is not activated; no new live domain, tunnel or gateway admission is authorized by the repository. Current live edge availability is not established by a source merge.
 - **Educational status:** formal independent Marathi and Hindi teacher validation is deferred for synthetic POC qualification, not waived for real learners. No Board endorsement, production release, or real student-data approval is claimed.
 
-**Next deliverable:** JP-P3 R3.2 R6-D — Indian LLM POC Restoration, Dhīr Integration through the Existing AI Gateway & Verified Bilingual Generative Tutoring. Hosting migration follows the AI and educational gates, as defined in [ROADMAP.md](ROADMAP.md).
+**Active deliverable:** JP-P3 R3.2 R6-D — Indian LLM POC Restoration, Dhīr Integration through the Existing AI Gateway & Verified Bilingual Generative Tutoring. See [R6-D candidate scope](docs/JP-P3-R32-R6-D.md). Actual admitted inference and educational qualification remain pending; hosting migration follows the AI and educational gates, as defined in [ROADMAP.md](ROADMAP.md).
 
 ## Intended experience
 
