@@ -1,0 +1,20 @@
+# Only the exact public SHA-256 content identities which triggered the PR 11
+# generic-api-key rule, plus their reviewed replacement identities.
+# No file-wide or rule-wide suppression; all default detectors remain enabled.
+[extend]
+useDefault = true
+
+[[rules]]
+id = "generic-api-key"
+
+[[rules.allowlists]]
+description = "PR 11: exact public source-lock digest values only"
+condition = "AND"
+paths = ['^jp/stem/source-lock\.json$']
+regexTarget = "secret"
+regexes = [
+    '^e62dc896c7eced9aae55b25b9c2991a3d697532ebc1b94fbcb41dca05be4477a$',
+    '^506641bc1c0063b714e09e285f95418cb37f90427da4b0d2415bf7ed574a71d7$',
+    '^fd94427045dee1c62ea34fc97e2edabaa97dffe290faf629f6497e9ed68c0b97$',
+    '^96574767c3ae4ca4f76bcce2869ba11f9c51e331fb8a9f3ee800eba658e93364$',
+]
