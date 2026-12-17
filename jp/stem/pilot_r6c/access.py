@@ -2,12 +2,10 @@
 import base64
 from dataclasses import dataclass
 import json
+from http.client import HTTPSConnection, HTTPException
 import re
 import ssl
 import time
-from urllib.request import (
-    build_opener, HTTPSHandler, HTTPRedirectHandler, ProxyHandler, Request,
-)
 
 import jwt
 from cryptography.hazmat.primitives.asymmetric.rsa import RSAPublicKey
@@ -16,7 +14,8 @@ from pilot_r5.store import Rejected, need
 TEAM = re.compile(r'https://[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.cloudflareaccess\.com')
 AUD = re.compile(r'[a-f0-9]{64}')
 IDENT = re.compile(r'[A-Za-z0-9_-]{1,128}')
-ASSERTION = re.compile(r'[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+')
+ASSERTION_ALPHABET = frozenset('ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_-')
+CERT_PATH = '/cdn-cgi/access/certs'
 HOST = 'learn.jigyasapath.org'
 ORIGIN = 'https://'+HOST
 MAX_JWKS = 65536
@@ -34,7 +33,7 @@ class AccessConfig:
 
     @property
     def jwks_url(self):
-        return self.issuer+'/cdn-cgi/access/certs'
+        return self.issuer+CERT_PATH
 
 
 @dataclass(frozen=True)
@@ -61,21 +60,25 @@ def segment(part):
     return strict_json(base64.urlsafe_b64decode(part+'='*(-len(part)%4)))
 
 
-class NoRedirect(HTTPRedirectHandler):
-    def redirect_request(self, req, fp, code, msg, headers, newurl):
-        raise Rejected('jwks_unavailable')
-
-
 def fetch_keys(config):
-    # Destination derives only from validated operator configuration. Ignore
-    # environment proxies; certificate and hostname validation remain enabled.
-    opener = build_opener(ProxyHandler({}), NoRedirect(),
-                          HTTPSHandler(context=ssl.create_default_context()))
-    with opener.open(Request(config.jwks_url, headers={'Accept':'application/json'}),
-                     timeout=5) as response:
-        need(response.status == 200 and response.geturl() == config.jwks_url
-             and response.headers.get_content_type() == 'application/json', 'jwks_unavailable')
+    # Direct TLS transport: no environment proxies or automatic redirects.
+    # Explicit properties retain certificate-chain and DNS-hostname checks.
+    context = ssl.create_default_context(purpose=ssl.Purpose.SERVER_AUTH)
+    context.verify_mode = ssl.CERT_REQUIRED
+    context.check_hostname = True
+    context.minimum_version = ssl.TLSVersion.TLSv1_2
+    connection = HTTPSConnection(config.issuer.removeprefix('https://'),
+                                 timeout=5, context=context)
+    try:
+        connection.request('GET', CERT_PATH, headers={'Accept':'application/json'})
+        response = connection.getresponse()
+        need(response.status == 200 and
+             response.headers.get_content_type() == 'application/json', 'jwks_unavailable')
         data = response.read(MAX_JWKS+1)
+    except (OSError, HTTPException):
+        raise Rejected('jwks_unavailable') from None
+    finally:
+        connection.close()
     need(len(data) <= MAX_JWKS, 'jwks_unavailable')
     return strict_json(data)
 
@@ -123,10 +126,14 @@ class KeyCache:
 
 def verify(headers, config, cache):
     values = headers.get_all('Cf-Access-Jwt-Assertion', [])
-    need(len(values)==1 and len(values[0])<=16384 and ASSERTION.fullmatch(values[0]), 'access_denied')
+    need(len(values)==1 and isinstance(values[0],str) and len(values[0])<=16384,
+         'access_denied')
     token = values[0]
+    # Exactly three nonempty base64url segments, with bounded linear work.
+    parts = token.split('.', 3)
+    need(len(parts)==3 and all(part and ASSERTION_ALPHABET.issuperset(part)
+                              for part in parts), 'access_denied')
     try:
-        parts = token.split('.')
         header, untrusted = segment(parts[0]), segment(parts[1])
         need(isinstance(header, dict) and isinstance(untrusted, dict)
              and set(header)<= {'alg','kid','typ'} and header.get('alg')=='RS256'

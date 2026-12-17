@@ -89,15 +89,16 @@
     "jp/stem/pilot_r6c/__main__.py": "648dffbd5dbd53852d680467213d3728166e09baec6ae7ae79df1068c58308b8",
     "jp/stem/pilot_r6c/server.py": "18602663aa9acab14ffff3c893d3d85c2a32be677cb7bb5a4851b34400edfb78",
     "jp/stem/pilot_r6c/store.py": "e2bece866420c797a17723f3aa833eae53f0ed6ec7f37a2f1fbe7c5bdf66c01c",
-    "jp/stem/pilot_r6c/access.py": "e62dc896c7eced9aae55b25b9c2991a3d697532ebc1b94fbcb41dca05be4477a",
-    "tests/r6c/test_access.py": "506641bc1c0063b714e09e285f95418cb37f90427da4b0d2415bf7ed574a71d7",
+    "jp/stem/pilot_r6c/access.py": "fd94427045dee1c62ea34fc97e2edabaa97dffe290faf629f6497e9ed68c0b97",
+    "tests/r6c/test_access.py": "96574767c3ae4ca4f76bcce2869ba11f9c51e331fb8a9f3ee800eba658e93364",
     "tests/r6c/test_handler.py": "b5f5be900407f99d4d3e02491dda4d00c6c1aa0ac4fc361acb546aae5a70645b",
     "tests/r6c/test_browser.py": "e512aff039e34a39241ee456061b02993adc22001456c9567d545a419bd4f4a8",
     "tests/r6c/benchmark.py": "fdea799db14a91f1a04bc272aadc14cbcec37dd77ab6aa2ba0716b6226679d15",
     "tests/r6c/test_cli.py": "3da53a7cf9809f429a7184d10e84bf121db9449136c122c9b2fec65d99d14892",
     "requirements-r6c.lock.txt": "b1d657f60e3cba0837db2d6b9e29d5d44d3d8bf55967bbfa9063875c760721a4",
     "tools/qualify-r6c.sh": "7aad99d4b37e4c699b2dbfdd220f42db0d4b523bc81bfe655f6e0336d4ad5fc4",
-    "docs/JP-P3-R32-R6-C.md": "452386e2d6479475be6c4e1596dc4bd550cb0896c51f0faf2600e2db72ff19ce"
+    "docs/JP-P3-R32-R6-C.md": "452386e2d6479475be6c4e1596dc4bd550cb0896c51f0faf2600e2db72ff19ce",
+    ".gitleaks.toml": "eb41dac2871370fc3d0e5173b2f2af3d08f4a653a3fa743578d83a6253da618b"
   },
   "visual_policy": {
     "schema": "jp-r3-canonical-raster-variants-v1",

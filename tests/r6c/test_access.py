@@ -5,19 +5,23 @@ import http.client
 import json
 from pathlib import Path
 import socket
+import ssl
 import tempfile
 import threading
 import time
 import unittest
+from datetime import datetime, timedelta, timezone
 from unittest.mock import patch
 from urllib.parse import urlencode
 
 import jwt
 from cryptography.hazmat.primitives.asymmetric import rsa, padding
-from cryptography.hazmat.primitives import hashes
+from cryptography import x509
+from cryptography.x509.oid import NameOID
+from cryptography.hazmat.primitives import hashes, serialization
 import review
 from pilot_r5.store import Rejected
-from pilot_r6c.access import AccessConfig, KeyCache, verify, HOST, ORIGIN, fetch_keys, parse_keys, NoRedirect
+from pilot_r6c.access import AccessConfig, KeyCache, verify, HOST, ORIGIN, fetch_keys, parse_keys, CERT_PATH
 from pilot_r6c.server import HostedServer
 from pilot_r6c.store import HostedStore, initialize, SESSION_TTL
 
@@ -97,19 +101,93 @@ class AccessTests(unittest.TestCase):
             with self.assertRaises(Rejected):parse_keys(doc)
 
     def test_tls_fetch_contract(self):
-        with patch('pilot_r6c.access.build_opener') as build:
-            response=build.return_value.open.return_value.__enter__.return_value
+        with patch('pilot_r6c.access.HTTPSConnection') as connect:
+            connection=connect.return_value
+            response=connection.getresponse.return_value
             response.status=200
-            response.geturl.return_value=CONFIG.jwks_url
             response.headers.get_content_type.return_value='application/json'
             response.read.return_value=json.dumps({'keys':[jwk()]}).encode()
             self.assertEqual(fetch_keys(CONFIG)['keys'][0]['kid'],'fixture-key')
-            self.assertEqual(build.return_value.open.call_args.args[0].full_url,CONFIG.jwks_url)
+            self.assertEqual(connect.call_args.args[0],'fixture.cloudflareaccess.com')
+            self.assertEqual(connect.call_args.kwargs['timeout'],5)
+            context=connect.call_args.kwargs['context']
+            self.assertEqual(context.verify_mode,ssl.CERT_REQUIRED)
+            self.assertTrue(context.check_hostname)
+            self.assertEqual(context.minimum_version,ssl.TLSVersion.TLSv1_2)
+            connection.request.assert_called_with('GET',CERT_PATH,headers={'Accept':'application/json'})
+            connection.close.assert_called_once()
+            response.status=302
+            with self.assertRaises(Rejected):fetch_keys(CONFIG)
+            response.status=200
+            response.headers.get_content_type.return_value='text/html'
+            with self.assertRaises(Rejected):fetch_keys(CONFIG)
+            response.headers.get_content_type.return_value='application/json'
             response.read.return_value=b'x'*65537
             with self.assertRaises(Rejected):fetch_keys(CONFIG)
-            response.geturl.return_value='https://other.invalid'
+            connection.getresponse.side_effect=ssl.SSLCertVerificationError('fixture')
             with self.assertRaises(Rejected):fetch_keys(CONFIG)
-        with self.assertRaises(Rejected):NoRedirect().redirect_request(None,None,302,None,None,'https://other.invalid')
+            connection.getresponse.side_effect=http.client.HTTPException('fixture')
+            with self.assertRaises(Rejected):fetch_keys(CONFIG)
+            self.assertEqual(connection.close.call_count,6)
+
+    def test_tls_certificate_and_hostname_validation(self):
+        # Capture the production context without contacting any network endpoint,
+        # then exercise TLS handshakes over in-memory BIOs using ephemeral keys.
+        with patch('pilot_r6c.access.HTTPSConnection') as connect:
+            connect.return_value.getresponse.side_effect=OSError('fixture')
+            with self.assertRaises(Rejected):fetch_keys(CONFIG)
+            context=connect.call_args.kwargs['context']
+        now=datetime.now(timezone.utc)
+        ca_key=rsa.generate_private_key(public_exponent=65537,key_size=2048)
+        name=x509.Name([x509.NameAttribute(NameOID.COMMON_NAME,'Fixture Root')])
+        ca=(x509.CertificateBuilder().subject_name(name).issuer_name(name)
+            .public_key(ca_key.public_key()).serial_number(x509.random_serial_number())
+            .not_valid_before(now-timedelta(minutes=1)).not_valid_after(now+timedelta(days=1))
+            .add_extension(x509.BasicConstraints(ca=True,path_length=0),critical=True)
+            .sign(ca_key,hashes.SHA256()))
+        dns='fixture.cloudflareaccess.com'
+        leaf_key=rsa.generate_private_key(public_exponent=65537,key_size=2048)
+        leaf=(x509.CertificateBuilder().subject_name(x509.Name([x509.NameAttribute(NameOID.COMMON_NAME,dns)]))
+              .issuer_name(name).public_key(leaf_key.public_key()).serial_number(x509.random_serial_number())
+              .not_valid_before(now-timedelta(minutes=1)).not_valid_after(now+timedelta(hours=1))
+              .add_extension(x509.BasicConstraints(ca=False,path_length=None),critical=True)
+              .add_extension(x509.SubjectAlternativeName([x509.DNSName(dns)]),critical=False)
+              .sign(ca_key,hashes.SHA256()))
+        with tempfile.TemporaryDirectory() as folder:
+            cert=Path(folder)/'certificate.pem'
+            key=Path(folder)/'private.pem'
+            cert.write_bytes(leaf.public_bytes(serialization.Encoding.PEM)+ca.public_bytes(serialization.Encoding.PEM))
+            key.write_bytes(leaf_key.private_bytes(serialization.Encoding.PEM,serialization.PrivateFormat.PKCS8,serialization.NoEncryption()))
+            server=ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
+            server.load_cert_chain(cert,key)
+            def handshake(hostname):
+                ci,co,si,so=(ssl.MemoryBIO() for _ in range(4))
+                client=context.wrap_bio(ci,co,server_hostname=hostname)
+                peer=server.wrap_bio(si,so,server_side=True)
+                completed=set()
+                for _ in range(20):
+                    for endpoint,outgoing,incoming in ((client,co,si),(peer,so,ci)):
+                        if endpoint not in completed:
+                            try:
+                                endpoint.do_handshake()
+                                completed.add(endpoint)
+                            except ssl.SSLWantReadError:
+                                pass
+                        if outgoing.pending:incoming.write(outgoing.read())
+                    if len(completed)==2:return client.version()
+                self.fail('TLS handshake stalled')
+            with self.assertRaises(ssl.SSLCertVerificationError):handshake(dns)
+            context.load_verify_locations(cadata=ca.public_bytes(serialization.Encoding.PEM).decode())
+            self.assertIn(handshake(dns),('TLSv1.2','TLSv1.3'))
+            with self.assertRaises(ssl.SSLCertVerificationError):handshake('other.cloudflareaccess.com')
+
+    def test_bounded_assertion_grammar(self):
+        for token in ('-'*16384, '-'*16385, 'a.b.c.d', 'a..c', '.b.c',
+                      'a.b.', 'a.b.c=', 'a.b.c ', 'a.b.ç'):
+            with self.subTest(size=len(token)),self.assertRaises(Rejected):
+                verify(headers(token),CONFIG,cache())
+        self.assertEqual(verify(headers(sign()),CONFIG,cache()).subject,'fixture-user')
+
 
 class UnixHTTP(http.client.HTTPConnection):
     def __init__(self,path):
