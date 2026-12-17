@@ -11,6 +11,7 @@ python tools/bootstrap/validate_docs.py
 python -m coverage erase
 python -m coverage run --branch --source=jp,jp_r2,tools/bootstrap -m unittest discover -s tests -p 'test*.py'
 python -m coverage run --append --branch --source=jp,jp_r2,tools/bootstrap -m unittest discover -s tests/bootstrap
+PYTHONPATH="$PWD/jp/stem" python -m coverage run --append --branch --source=jp,jp_r2,tools/bootstrap -m unittest discover -s jp/stem/tests -p 'test_*.py'
 python -m coverage report --fail-under=80
 python -m coverage xml
 npm test

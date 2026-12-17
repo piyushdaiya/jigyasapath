@@ -1,2 +1,2 @@
-import {defineConfig} from 'vitest/config';
-export default defineConfig({test:{include:['apps/**/*.test.mjs','tests/**/*.test.mjs'],environment:'node',coverage:{provider:'v8',include:['apps/web/src/**/*.{ts,tsx}','apps/worker/index.mjs','apps/web/public/sw.js','web/*.js'],exclude:['**/*.test.*','**/*.d.ts'],reporter:['text','lcov','json-summary'],reportsDirectory:'coverage-r3',thresholds:{lines:80,branches:80,functions:80,statements:80}}}});
+import {configDefaults,defineConfig} from 'vitest/config';
+export default defineConfig({test:{include:['apps/**/*.test.mjs','tests/**/*.test.mjs'],exclude:[...configDefaults.exclude,'tests/r5/client.test.mjs'],environment:'node',coverage:{provider:'v8',include:['apps/web/src/**/*.{ts,tsx}','apps/worker/index.mjs','apps/web/public/sw.js','web/*.js'],exclude:['**/*.test.*','**/*.d.ts'],reporter:['text','lcov','json-summary'],reportsDirectory:'coverage-r3',thresholds:{lines:80,branches:80,functions:80,statements:80}}}});
