@@ -2,12 +2,12 @@
 from collections import deque
 from http.server import BaseHTTPRequestHandler, HTTPServer
 import json
-import mimetypes
 from pathlib import Path
 import re
 import secrets
 import sqlite3
 import time
+from types import MappingProxyType
 from urllib.parse import parse_qs
 
 import review
@@ -25,6 +25,55 @@ MAX_REVIEW=2_000_000
 LOGIN_PATHS={f'/{r}/{a}':(r,a) for r in ('student','teacher') for a in ('login','activate')}
 TEACHER_ACTIONS={f'/api/teacher/{a}':a for a in ('save','challenge','submit')}
 FILES={'/pilot/pilot.css':'pilot.css','/pilot/client.js':'client.js','/pilot/student.js':'student.js'}
+MIME_TYPES={
+    '.css':'text/css','.js':'text/javascript; charset=utf-8',
+    '.svg':'image/svg+xml','.png':'image/png','.woff':'font/woff',
+    '.woff2':'font/woff2','.webmanifest':'application/manifest+json','.txt':'text/plain',
+}
+MAX_ASSET_BYTES=32*1024*1024
+MAX_CATALOG_BYTES=64*1024*1024
+REDIRECTS=('/', '/student', '/teacher', '/student/login', '/teacher/login')
+
+
+def read_asset(root,path):
+    # Called during startup using only trusted filenames from the retained build.
+    need(path.is_relative_to(root) and path.resolve()==path and path.is_file(),'invalid_asset_path')
+    need(path.stat().st_size<=MAX_ASSET_BYTES,'asset_too_large')
+    with path.open('rb') as handle:
+        data=handle.read(MAX_ASSET_BYTES+1)
+    need(len(data)<=MAX_ASSET_BYTES,'asset_too_large')
+    return data,MIME_TYPES[path.suffix]
+
+
+def build_catalog(dist):
+    # Requests can select a preloaded entry, never construct or open a disk path.
+    paths={route:(ROOT,ROOT/name) for route,name in FILES.items()}
+    paths['/pilot/mark.svg']=(dist,dist/'mark.svg')
+    for name in ('landing.css','mark.svg','manifest.webmanifest','icon-192.png','icon-512.png'):
+        path=dist/name
+        if path.exists() or path.is_symlink():
+            paths['/'+name]=(dist,path)
+    for name in ('assets','licenses'):
+        folder=dist/name
+        if folder.exists() or folder.is_symlink():
+            need(folder.resolve()==folder and folder.is_dir(),'invalid_asset_directory')
+            for path in sorted(folder.iterdir()):
+                relative=path.relative_to(dist).as_posix()
+                if ASSET.fullmatch(relative):
+                    paths['/'+relative]=(dist,path)
+    catalog={}
+    total=0
+    for route,(root,path) in paths.items():
+        data,kind=read_asset(root,path)
+        total+=len(data)
+        need(total<=MAX_CATALOG_BYTES,'asset_catalog_too_large')
+        catalog[route]=(data,kind)
+    return MappingProxyType(catalog)
+
+
+def validate_header(value):
+    # Reject control characters before any response bytes are sent.
+    need(isinstance(value,str) and all(32<=ord(c)<=126 for c in value),'invalid_response_header')
 
 
 class PilotServer(HTTPServer):
@@ -32,7 +81,10 @@ class PilotServer(HTTPServer):
 
     def __init__(self,dist,state,port=0,clock=time.time):
         self.dist=Path(dist).resolve(strict=True)
-        need((self.dist/'index.html').is_file(),'missing_private_build')
+        index=self.dist/'index.html'
+        need(index.resolve()==index and index.is_file() and index.stat().st_size<=MAX_ASSET_BYTES,'missing_private_build')
+        self.student_doc=pages.student_page(self.dist)
+        self.assets=build_catalog(self.dist)
         self.store=Store(state,review.verify_source(),clock)
         # Keep the original solver and frozen qualification evidence.
         review.frozen()
@@ -72,16 +124,24 @@ class Handler(BaseHTTPRequestHandler):
             data=json.dumps(data,ensure_ascii=False,allow_nan=False).encode()
         elif isinstance(data,str):
             data=data.encode()
-        self.send_response(status)
-        for name,value in (
+        headers=[
             ('Content-Type',kind),('Content-Length',str(len(data))),('Cache-Control','no-store'),
             ('X-Content-Type-Options','nosniff'),('Referrer-Policy','same-origin'),
             ('Content-Security-Policy',csp),('X-Frame-Options','DENY'),
             ('Permissions-Policy','camera=(), microphone=(), geolocation=()'),
-            ('Cross-Origin-Resource-Policy','same-origin'),('Connection','close')):
-            self.send_header(name,value)
-        if location is not None:self.send_header('Location',location)
-        if cookie is not None:self.send_header('Set-Cookie',cookie)
+            ('Cross-Origin-Resource-Policy','same-origin'),('Connection','close')]
+        if location is not None:
+            need(location in REDIRECTS,'invalid_redirect')
+            headers.append(('Location',location))
+        if cookie is not None:headers.append(('Set-Cookie',cookie))
+        # Validate the complete header set before starting the response.
+        for name,value in headers:
+            validate_header(name)
+            validate_header(value)
+        self.send_response(status)
+        for name,value in headers:
+            # Defense in depth at the header sink, even after rejection above.
+            self.send_header(name.replace('\r','').replace('\n',''),value.replace('\r','').replace('\n',''))
         self.end_headers()
         self.wfile.write(data)
         self.close_connection=True
@@ -118,13 +178,11 @@ class Handler(BaseHTTPRequestHandler):
             return False
         return True
 
-    def serve_file(self,root,name):
-        candidate=root/name
-        if candidate.resolve()!=candidate or not candidate.is_file() or candidate.stat().st_size>32*1024*1024:
-            return self.reply(404,{'error':'not_found'})
-        kind=mimetypes.guess_type(candidate.name)[0] or 'application/octet-stream'
-        if name.endswith('.js'): kind='text/javascript; charset=utf-8'
-        return self.reply(200,candidate.read_bytes(),kind)
+    def serve_asset(self,route):
+        entry=self.server.assets.get(route)
+        if entry is None:return self.reply(404,{'error':'not_found'})
+        data,kind=entry
+        return self.reply(200,data,kind)
 
     def body(self,kind,maximum):
         lengths=self.headers.get_all('Content-Length',[])
@@ -155,9 +213,9 @@ class Handler(BaseHTTPRequestHandler):
         if path=='/healthz':
             return self.reply(200,{'mode':'protected-local-poc','model_calls':0,'educational_validation':'pending'})
         if path=='/pilot/pilot.css':
-            return self.serve_file(ROOT,'pilot.css')
+            return self.serve_asset('/pilot/pilot.css')
         if path=='/pilot/mark.svg':
-            return self.serve_file(self.server.dist,'mark.svg')
+            return self.serve_asset('/pilot/mark.svg')
         identity=self.identity()
         if path=='/':
             return self.redirect('/'+identity[1]) if identity else self.html(pages.landing())
@@ -168,7 +226,7 @@ class Handler(BaseHTTPRequestHandler):
         if path=='/student':
             if not identity:return self.redirect('/student/login')
             if not self.role(identity,'student'):return None
-            return self.html(pages.student_page(self.server.dist))
+            return self.html(self.server.student_doc)
         if path=='/teacher':
             if not identity:return self.redirect('/teacher/login')
             if not self.role(identity,'teacher'):return None
@@ -176,10 +234,10 @@ class Handler(BaseHTTPRequestHandler):
             return self.html(doc,csp=csp)
         if path=='/pilot/client.js':
             if not self.role(identity,'teacher'):return None
-            return self.serve_file(ROOT,'client.js')
+            return self.serve_asset('/pilot/client.js')
         if path=='/pilot/student.js':
             if not self.role(identity,'student'):return None
-            return self.serve_file(ROOT,'student.js')
+            return self.serve_asset('/pilot/student.js')
         if path=='/api/jp-poc/examples':
             if not self.role(identity,'student'):return None
             return self.reply(200,{l:{t:examples(l,t) for t in TOPICS} for l in ('mr','hi')})
@@ -189,7 +247,7 @@ class Handler(BaseHTTPRequestHandler):
             return self.redirect('/student')
         if ASSET.fullmatch(path[1:]) and path not in ('/index.html','/welcome.html'):
             if not self.role(identity,'student'):return None
-            return self.serve_file(self.server.dist,path[1:])
+            return self.serve_asset(path)
         return self.reply(404,{'error':'not_found'})
 
     def do_POST(self):

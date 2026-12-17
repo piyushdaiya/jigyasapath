@@ -11,12 +11,12 @@ import threading
 import unittest
 from urllib.parse import urlencode
 from contextlib import redirect_stdout
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 import review
 from pilot_r5 import pages
 from pilot_r5.store import Store, initialize, Rejected, validate_challenge_draft, review_state
-from pilot_r5.server import PilotServer
+from pilot_r5.server import Handler, PilotServer, build_catalog, read_asset
 from pilot_r5 import __main__ as cli
 
 PASSWORD='fixture long passphrase 55'
@@ -187,6 +187,65 @@ class StoreTests(unittest.TestCase):
         self.assertEqual(os.stat(state).st_mode&0o777,0o700)
 
 
+class AssetAndHeaderTests(unittest.TestCase):
+    def test_catalog_contains_only_reviewed_assets_and_is_immutable(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            dist=Path(tmp).resolve()
+            (dist/'mark.svg').write_bytes(b'<svg/>')
+            (dist/'index.html').write_text('not a direct asset')
+            (dist/'assets').mkdir()
+            (dist/'assets'/'bundle.js').write_bytes(b'// trusted')
+            (dist/'assets'/'not-public.txt').write_bytes(b'not public')
+            catalog=build_catalog(dist)
+            self.assertEqual(catalog['/assets/bundle.js'],(b'// trusted','text/javascript; charset=utf-8'))
+            self.assertEqual(catalog['/pilot/mark.svg'],(b'<svg/>','image/svg+xml'))
+            self.assertNotIn('/index.html',catalog)
+            self.assertNotIn('/assets/not-public.txt',catalog)
+            with self.assertRaises(TypeError):catalog['/unexpected']=(b'x','text/plain')
+
+    def test_catalog_rejects_symlinks_external_paths_and_size_limits(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp).resolve()
+            dist=root/'dist';dist.mkdir()
+            outside=root/'outside';outside.write_bytes(b'private fixture')
+            (dist/'mark.svg').write_bytes(b'<svg/>')
+            (dist/'assets').symlink_to(root,target_is_directory=True)
+            with self.assertRaisesRegex(Rejected,'invalid_asset_directory'):build_catalog(dist)
+            (dist/'assets').unlink()
+            (dist/'assets').mkdir()
+            (dist/'assets'/'link.js').symlink_to(outside)
+            with self.assertRaisesRegex(Rejected,'invalid_asset_path'):build_catalog(dist)
+            with self.assertRaisesRegex(Rejected,'invalid_asset_path'):read_asset(dist,outside)
+            (dist/'assets'/'link.js').unlink()
+            big=dist/'assets'/'size.js';big.write_bytes(b'abc')
+            with patch('pilot_r5.server.MAX_ASSET_BYTES',2):
+                with self.assertRaisesRegex(Rejected,'asset_too_large'):read_asset(dist,big)
+            with patch('pilot_r5.server.MAX_CATALOG_BYTES',1):
+                with self.assertRaisesRegex(Rejected,'asset_catalog_too_large'):build_catalog(dist)
+
+    def test_invalid_headers_rejected_before_any_response(self):
+        handler=object.__new__(Handler)
+        handler.send_response=Mock();handler.send_header=Mock()
+        handler.end_headers=Mock();handler.wfile=Mock()
+        for args in (
+            {'kind':'text/html\r\nX-Injected: yes'},
+            {'csp':'default-src none\nX-Injected: yes'},
+            {'cookie':'id=x\rX-Injected: yes'},
+            {'location':'/student\r\nX-Injected: yes'},
+            {'location':'https://example.invalid/'},
+            {'kind':'text/html\x00'},
+        ):
+            with self.subTest(args=args),self.assertRaises(Rejected):
+                Handler.reply(handler,200,b'fixture',**args)
+            handler.send_response.assert_not_called()
+            handler.send_header.assert_not_called()
+            handler.wfile.write.assert_not_called()
+        Handler.reply(handler,303,b'',location='/student',cookie='id=fixture; HttpOnly')
+        handler.send_response.assert_called_once_with(303)
+        handler.send_header.assert_any_call('Location','/student')
+        handler.send_header.assert_any_call('Set-Cookie','id=fixture; HttpOnly')
+
+
 class HTTPTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -240,6 +299,19 @@ class HTTPTests(unittest.TestCase):
         c=self.login('student','http-student')
         for p,expected in [('/student',200),('/teacher',403),('/pilot/client.js',403),('/pilot/student.js',200),('/api/jp-poc/examples',200),('/welcome.html',303),('/assets/no-file.js',404),('/teacher/login',303)]:
             self.assertEqual(self.call('GET',p,cookie=c)[0],expected,p)
+        asset=next(route for route in self.server.assets if route.startswith('/assets/') and route.endswith('.js'))
+        expected,kind=self.server.assets[asset]
+        self.assertEqual(self.call('GET',asset)[0],401)
+        # No path-based filesystem operation for a request-selected asset, even on misses.
+        with patch('pathlib.Path.read_bytes',side_effect=AssertionError('request-time asset read')):
+            response=self.call('GET',asset,cookie=c)
+            self.assertEqual(response[0],200)
+            self.assertEqual(response[2],expected)
+            self.assertEqual(response[1]['Content-Type'],kind)
+            for path in ('/assets/../index.html','/assets/%2e%2e/mark.svg','/assets/..%2fmark.svg','/assets/%2Fmark.svg','/assets/missing.js','/assets/%0d%0aX-Injected.js',asset+'?q=ignored','/assets/../../pilot-state/pilot.sqlite3'):
+                denied=self.call('GET',path,cookie=c)
+                self.assertEqual(denied[0],404,path)
+                self.assertNotIn('X-Injected',denied[1])
         self.assertIn(b'/pilot/student.js',self.call('GET','/student',cookie=c)[2])
         self.assertEqual(self.call('GET','/api/jp-poc/examples',cookie=c+'; '+c)[0],401)
         for l in ('mr','hi'):
