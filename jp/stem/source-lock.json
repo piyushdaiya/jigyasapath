@@ -6,7 +6,7 @@
   "approved_design_sha256": "fa3a1a123b73ec6952a020faf427a527111f2c58093005309a766054bc5ff98b",
   "frozen_rows_sha256": "81ce16cd022ab409c472526ad645f48f132fd2befbd41fba97198793a7041bbb",
   "files": {
-    ".github/workflows/ci.yml": "10b7f421aec07983bad51713a9067967dabc70ec11c427ef6114994566eb176a",
+    ".github/workflows/ci.yml": "dba16539c2cd8e9551d36c1430efd6132760af6fd52653046acf40f04175e1d7",
     "apps/web/src/app.tsx": "8e6640b1a71869a2a17dd807bd4e83b94ec6a66ca941465d6d6e47122edd665d",
     "apps/web/stem/index.html": "569f98a98327371acc4df34e2ccdcdfeb1296d49b6688ab6fdaf82917efaf567",
     "apps/web/stem/src/poc-client.ts": "f46f9890e4b8361fad8e893013feae2097e9250243a8337231e054f10474e345",
@@ -16,6 +16,7 @@
     "apps/web/stem/src/stem.css": "15567247ac4145c55bce0fb73f93c047e5435360a1cc609d0241ec52c5e10a2e",
     "docs/JP-P3-R32-R2-visual-policy.md": "6bf0de1820e1c5f5ba31fd5c3abc157c970ce95f934f5875a755af48327ea7f3",
     "docs/JP-P3-R32-R2.md": "882c1a1392abf809b088e628d82302c0cc9a4f4dc40643fc6eaaf9d04d760311",
+    "docs/JP-P3-R32-R5.md": "72e2439dd970bad32c16064dff3b269fcb5528220be560b50f0e8920e6a44102",
     "docs/design/browser-r3/raster-variance-policy.json": "7fc08e07d094e330b06d9b5779f55ac5634f435ba913cd2500eb753ae479cb8a",
     "jp/stem/benchmark/COMPARATIVE-REPORT.md": "6a67ff752dab537070648297ab9f2871d3a841a1903d9a4e961abc88a9c337ca",
     "jp/stem/benchmark/METHODOLOGY.md": "c8f4206f0d7eb76bd7d551b87606b54604dfe24f9ed3492260a4b3a5b2b16587",
@@ -24,6 +25,14 @@
     "jp/stem/benchmark_local.py": "51aaf88626e2ac3846e822759cc6f94ba5831e6d20c230e581bed08018238252",
     "jp/stem/browser_check.py": "0e35197f280a26d50fa0e11dbe65fe76c3ea6f9e75f52de4bab3bafc69e9f4fb",
     "jp/stem/check_build.py": "8456a5c9daab9d4f2927cf0f235650f2ecb93fe7743bf47ef42144d3e7b18680",
+    "jp/stem/pilot_r5/__init__.py": "f94ba2dda68be1e5c5eeffea81891ba7d1b5fcedb0cba375d164d236930ef185",
+    "jp/stem/pilot_r5/__main__.py": "257389730a69dc3d7f11fdbcee0069f3392ce61fc1456155a89e3cc1199deacf",
+    "jp/stem/pilot_r5/client.js": "703cff6843705dcc53234317fb160e5fb7e29d1d0cf55582c55715eb7e758aa8",
+    "jp/stem/pilot_r5/pages.py": "40398497470feef8d6105914bd5a50ee09674e8209ad5e51997a29bb7cc5ddab",
+    "jp/stem/pilot_r5/pilot.css": "d9df9cc708ab09cbebf0d9f994c539c9bc7363479d0756ca9ad45c3d9607606b",
+    "jp/stem/pilot_r5/server.py": "7804a5b3db2ebd7fc14233ee55bc1077e6596c197558bcec1844e4d731802777",
+    "jp/stem/pilot_r5/store.py": "d8eecbb842be0837c5346b1ab0043a9add8b57881c82f2fe2b3a509d9962cf46",
+    "jp/stem/pilot_r5/student.js": "dde55b1aa796d5a47751a24e5dc620b7c6636399a0ffbcc735852f84a0ee15b2",
     "jp/stem/preview.py": "a7fd4497f162cc56240cfb5655e728d11afaece34c705faa290778a18566a09c",
     "jp/stem/qualification/CURRICULUM.md": "be12ce46eb7d5b78b6319fcb0a61a2c1ed573cb6b6e7b7e43ec808ec96c285d9",
     "jp/stem/qualification/NOVEL-BANK.json": "5dad647c81edba25420fcedd714fc287fcddea14ef9f3ffaa3fc54300fb2eb03",
@@ -47,10 +56,14 @@
     "jp/stem/tutor/retained_r2/gateway.py": "d4614434c266bc5a7d2403c216fa956cd9f60be19b2e57572eb8f07405c99a46",
     "jp/stem/tutor/server.py": "db0d6b75c548115f599d5a57e812ae33a710ec4bee7959ed03a6b5661aaedc71",
     "jp/stem/tutor/service.py": "0cec06eea9d0f9badbc62af6b0c4f8294da62d834ea2457596a0ed300fee0441",
-    "sonar-project.properties": "7e19b4192ec175257d5b19b03145319ffba500d84e3b3efec38827a2dcda5f61",
+    "sonar-project.properties": "84c585977f2d880a16c4cd89eeabe4a5544546b42103071a9335247cef4ef7f3",
+    "tests/r5/client.test.mjs": "9aa7cdb6cf6ace4a4bc6848ef4b96dbf49831fef36d8e9ba60a3119ae1cc1d84",
+    "tests/r5/test_browser.py": "bf3d3cc478bbf323ffb4a8a0515b9ac4bfbae2c8087e2a30afa964357fb5fd75",
+    "tests/r5/test_pilot.py": "21dd69651a066892037a19496bf9d3c610643fd85882e12a52a30b2421ea20c6",
     "tests/test_visual_raster_policy.py": "ccfe94df06bd75e8c701d37a29d7e022e498464c239e63a8210482e69ca138c1",
     "tools/browser_r3.py": "9fca885dcd94a072d0eff14d2b3a8130d9cc34d10f966240972eb6037587ca81",
     "tools/qualify-r3.sh": "d4aa6e00f324265a0b7e0b4cca7ac0465af172d75761cf99be13c2fc5b8528de",
+    "tools/qualify-r5.sh": "f0131c35c14050a0eb4493f8e1dbc7ab42691e48755c0d85f35455b7cca04bcf",
     "tools/qualify-stem.sh": "74bd99f08d23b663922363fea4d55e326cae575e3a84a503656541adc07b1ae9",
     "tools/visual_raster_policy.py": "0473ae2c3c282c25c5a41c183d748b3c9ef7a306432297a61b2c6e356b382c7c",
     "tsconfig.stem.json": "7654a0af259dec2f8734a7988c29453ab0b57d41e8f46408df46cd69911a7e3e",
@@ -61,5 +74,10 @@
     "schema": "jp-r3-canonical-raster-variants-v1",
     "provenance": "three original canonical rounds, 36 supplemental canonical screenshots, ten separately owner-approved exact exceptions, separately authorized bounded one-level rounding, and exact reversed canonical pairs across languages for the identical viewport/theme/route; original goldens unchanged",
     "policy_sha256": "7fc08e07d094e330b06d9b5779f55ac5634f435ba913cd2500eb753ae479cb8a"
+  },
+  "r5": {
+    "parent": "c90f197b987313198057852753705dc5cd6bc444",
+    "prior_lock_sha256": "dc7b8e9e82ffffa505e884201b90b7678cf7d61baad38df284e91b40ab34d715",
+    "formal_teacher_validation": "DEFERRED_POC"
   }
 }

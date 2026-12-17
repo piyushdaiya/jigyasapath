@@ -1,0 +1,25 @@
+.pilot-page{font-family:Inter,"Noto Sans Devanagari","Noto Sans",system-ui,sans-serif;color:#2c2522;background:#faf6f0;line-height:1.55}
+.pilot-page{margin:0;min-height:100vh}
+.pilot-header{max-width:950px;margin:auto;padding:22px 20px;display:flex;align-items:center;gap:12px}
+.pilot-header img{width:48px;height:48px}
+.pilot-header strong{display:block;font-size:1.2rem;color:#8d3b24}
+.pilot-header small{color:#685b53}
+.pilot-main{max-width:950px;padding:24px 20px 40px;margin:auto;box-sizing:border-box}
+.pilot-main h1{font-size:clamp(1.8rem,3.5vw,2.8rem);line-height:1.2;color:#8d3b24;margin:0 0 14px}
+.pilot-main p{max-width:68ch}
+.pilot-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px;margin:22px 0}
+.pilot-card{background:#fff;border:1px solid #e6dccf;border-radius:16px;padding:22px;box-shadow:0 6px 22px rgba(44,37,34,.05)}
+.pilot-card h2{color:#8d3b24;margin-top:0;font-size:1.4rem}
+.pilot-card label{display:block;font-weight:600;margin:14px 0 5px}
+.pilot-card input{box-sizing:border-box;width:100%;border:1px solid #aa998d;border-radius:8px;padding:12px;font:inherit;color:#2c2522;background:#fff}
+.pilot-btn{display:inline-block;background:#8d3b24;border:1px solid #8d3b24;color:white;border-radius:9px;padding:10px 16px;font:inherit;font-weight:650;text-decoration:none;cursor:pointer}
+.pilot-btn.secondary{background:white;color:#8d3b24}
+.pilot-card .pilot-btn{margin-top:18px}
+.pilot-card a:not(.pilot-btn),.pilot-main a:not(.pilot-btn){color:#8d3b24}
+.pilot-note{font-size:.94rem;color:#685b53}
+.pilot-warning{border-left:4px solid #d9822b;background:#fff6e5;padding:12px 16px;border-radius:6px;margin:20px 0}
+.pilot-bar{box-sizing:border-box;display:flex;justify-content:space-between;align-items:center;gap:8px;min-width:0;flex-wrap:wrap;padding:8px 16px;background:#faf6f0;color:#2c2522;border-bottom:1px solid #e6dccf;font:14px/1.4 system-ui,sans-serif}
+.pilot-bar form{margin:0}
+.pilot-bar .pilot-btn{font-size:13px;padding:6px 12px}
+.pilot-card input:focus-visible,.pilot-btn:focus-visible,.pilot-main a:focus-visible{outline:3px solid #d9822b;outline-offset:3px}
+.toolbar .import-label[hidden],#submit-final[hidden]{display:none}
