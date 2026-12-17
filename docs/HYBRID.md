@@ -1,5 +1,7 @@
 # Hybrid POC deployment — invitation-only live backend is NOT yet admitted
 
+> **Historical R3 architecture record — superseded for new deployment work (2026-12-17).** The current [POC scope](POC-SCOPE.md), [roadmap](../ROADMAP.md) and [architecture](../ARCHITECTURE.md) require a Cloudflare-hosted application with the existing AI Gateway used only for optional inference. The former invitation-only application-origin/tunnel plan below is retained as evidence of prior design, not an executable rollout or current topology. No homelab application origin or route activation is authorized. R6-D is LLM restoration; R7 is Cloudflare-native hosting.
+
 ## Public demonstration
 R3 public demo deployment uses the explicit R3 handoff command only after owner visual approval, publication, exact merged-tree verification and successful hosted quality/security checks. Build and dry-run do not deploy. The dedicated Worker name is `jigyasapath-r3-demo`; `JP_ORIGIN_ENABLED=false` and no custom routes are mandatory. The public application uses original local example responses and the Worker never contacts the private origin. Confirm the workers.dev URL, static security headers and anonymous demo behavior before binding a domain. Any custom-domain attachment requires separate owner DNS review. Rollback via the Worker deployment history; do not attach a public origin as part of this step.
 
