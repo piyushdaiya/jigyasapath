@@ -1,5 +1,7 @@
 # Runtime admission (private operator only)
 
+> **Historical initial runtime plan — superseded for R6-D (2026-12-17).** The current [comparative report](../jp/stem/benchmark/COMPARATIVE-REPORT.md), [scope](POC-SCOPE.md) and [roadmap](../ROADMAP.md) carry the completed screening results and planned Dhīr-through-existing-gateway qualification. The Navarasa import and direct runtime instructions below are preserved as historical reference only, not instructions to execute or evidence of the current gateway contract. Recheck exact admitted artifacts, model/license and gateway availability; do not install duplicate application origins, reroute clients, or change private network policy without review.
+
 Do not install on the existing shared Ollama instance, change gateway credentials,
 open firewall ports, or modify Tailscale rules. The source review identified a
 strict gateway application/task registry and pinned model identity. An explicit
