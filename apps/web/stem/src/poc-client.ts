@@ -1,10 +1,15 @@
 export type PocLang = 'mr' | 'hi';
 export type PocTopic = 'linear' | 'motion' | 'chemistry' | 'biology';
-export type PocReply = {answer:string; route:'deterministic'|'unsupported'; model_calls:0; mode:'private-poc'; examples:string[]};
+export type PocReply = {answer:string; route:'deterministic'|'unsupported'|'verified-generated'|'fallback'; model_calls:0|1; gateway_attempts?:1; mode:'private-poc'; examples:string[]};
+function validRoute(r:Record<string,unknown>):boolean {
+    if (r.route==='verified-generated') return r.model_calls===1 && r.gateway_attempts===1;
+    if (r.route==='fallback') return (r.model_calls===0 || r.model_calls===1) && r.gateway_attempts===1;
+    return (r.route==='deterministic'||r.route==='unsupported') && r.model_calls===0 && r.gateway_attempts===undefined;
+}
 export function parseReply(x: unknown): PocReply {
     if (typeof x !== 'object' || x === null) throw new Error('reply');
     const r = x as Record<string,unknown>;
-    if (r.mode !== 'private-poc' || r.model_calls !== 0 || (r.route !== 'deterministic' && r.route !== 'unsupported') || typeof r.answer !== 'string' || !r.answer.trim() || r.answer.length > 8000 || !Array.isArray(r.examples) || r.examples.length > 12 || !r.examples.every(v => typeof v === 'string' && v.length <= 1000)) throw new Error('reply');
+    if (r.mode !== 'private-poc' || !validRoute(r) || typeof r.answer !== 'string' || !r.answer.trim() || r.answer.length > 8000 || !Array.isArray(r.examples) || r.examples.length > 12 || !r.examples.every(v => typeof v === 'string' && v.length <= 1000)) throw new Error('reply');
     return r as PocReply;
 }
 export async function requestTutor(language:PocLang, topic:PocTopic, question:string, signal:AbortSignal):Promise<PocReply> {
