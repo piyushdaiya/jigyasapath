@@ -176,3 +176,51 @@ class RasterPolicyTests(unittest.TestCase):
         for field,value in [('max_rgb_channel_delta',2),('canonical_observations_only',False),('same_width_theme_route_coordinate',False)]:
             with self.assertRaisesRegex(RuntimeError,'canonical_language_pair_exact_scope'):
                 r.pair_enabled({r.PAIR_KEY:{**rule,field:value},r.ROUNDING_KEY:r.rounding_rule()})
+
+class R10D0R3ExactRasterTests(unittest.TestCase):
+    def retained(self):
+        import copy
+        import json
+        from pathlib import Path
+        from tools import visual_raster_policy as r
+        base = Path(__file__).resolve().parents[1] / 'docs/design/browser-r3'
+        m = json.loads((base / 'manifest.json').read_text())
+        policy = json.loads((base / 'raster-variance-policy.json').read_text())
+        d,s = r.validate_policy(policy,m,r.sha(base / 'manifest.json'))
+        record = policy[r.D0R3_KEY]
+        rows = copy.deepcopy(record['variants'] + record['context_rows'])
+        return r,m,policy,d,s,{'size_a':record['size'],'size_b':record['size'],'count':58,'rows':rows}
+
+    def test_exact_control_exception(self):
+        r,m,p,d,s,f = self.retained()
+        self.assertEqual(r.evaluate_full(r.D0R3_TARGET,f,d,s,r.owner_map(p,m),True,True)[2:4],(54,0))
+        self.assertEqual(sum(map(len,r.owner_map(p,m).values())),64)
+        self.assertEqual((r.ROUNDING_MAX_PIXELS,r.ROUNDING_FRACTION_DENOMINATOR,r.MAX_PIXELS),(16,20000,80))
+
+    def test_changed_record_rejected(self):
+        import copy
+        r,m,p,d,s,f = self.retained()
+        for field,value in [('baseline_control_summary_sha256','0'*64),('image','360-hi-light-home.png'),('golden_sha256','0'*64)]:
+            q=copy.deepcopy(p);q[r.D0R3_KEY][field]=value
+            with self.assertRaises(RuntimeError):r.owner_map(q,m)
+        for col in (0,1,2,3):
+            q=copy.deepcopy(p);row=q[r.D0R3_KEY]['variants'][0]
+            if col < 2:row[col]+=1
+            else:row[col][0]=(row[col][0]+1)%256
+            with self.assertRaises(RuntimeError):r.owner_map(q,m)
+
+    def test_altered_differential_does_not_receive_exception(self):
+        import copy
+        r,m,p,d,s,f = self.retained();owners=r.owner_map(p,m)
+        for idx in (0,54):
+            g=copy.deepcopy(f);g['rows'][idx][0]=(g['rows'][idx][0]+1)%g['size_a'][0]
+            self.assertFalse(r.d0r3_full_match(g))
+            with self.assertRaises(RuntimeError):
+                r.evaluate_full(r.D0R3_TARGET,g,d,s,owners,True,True)
+        with self.assertRaises(RuntimeError):
+            r.evaluate_full('360-hi-light-home.png',f,{},set(),owners,False,False)
+
+    def test_removing_amendment_retains_original_hold(self):
+        r,m,p,d,s,f = self.retained();p.pop(r.D0R3_KEY)
+        with self.assertRaisesRegex(RuntimeError,'unregistered_rounding_budget'):
+            r.evaluate_full(r.D0R3_TARGET,f,d,s,r.owner_map(p,m),True,True)

@@ -120,8 +120,68 @@ def owner_exception_record():
             'failed_canonical_receipt_sha256':OWNER_SUPPLEMENTAL_SHA,
             'variants':copy.deepcopy(OWNER_EXCEPTION_ROWS)}
 
+# R10-D0-R3 owner approval: exact 54 previously unregistered rows, only when
+# the complete reproduced 58-row differential matches. No generic tolerance.
+D0R3_TARGET = '360-mr-light-home.png'
+D0R3_KEY = 'owner_approved_d0r3_exact_rounding'
+D0R3_FULL_SHA = '2c2ae09228d2e4d2031153ec836c9d5a40f5f6e0d2110500ac9913720fee6522'
+D0R3_ROWS_SHA = '3ad88c540fdebccb224ed759f143ab795e5cc98114fa494a2480924979ef534a'
+D0R3_SUMMARY_SHA = 'b2c4329fade98448c7f93f4493bc2fc5beb2e22bb0680dc957a7366040ea50a5'
+D0R3_PRIVATE_SHA = 'c4377ccd3767d681b4116b8bef8109b13e8df9dacc9d2f6d81d354751385987e'
+D0R3_MANIFEST_SHA = '7a4a67617aa0fe7563b38d90df0d30cfb2a45ce1f4865da923b0fb881ac52c8a'
+D0R3_GOLDEN_SHA = '2a0679def388109dd634b23f5ba0cf2424700cd8ab8e9e150db66065658dd092'
+
+
+def d0r3_signature(diff, rows):
+    payload = {'size_a': diff['size_a'], 'size_b': diff['size_b'],
+               'rows': sorted(rows, key=lambda row: (row[1], row[0]))}
+    return hashlib.sha256(json.dumps(payload, sort_keys=True, separators=(',', ':'),
+                                     ensure_ascii=True).encode()).hexdigest()
+
+
+def d0r3_full_match(diff):
+    return diff['count'] == 58 and d0r3_signature(diff, diff['rows']) == D0R3_FULL_SHA
+
+
+def d0r3_owner_map(policy, manifest):
+    if D0R3_KEY not in policy:
+        return {}
+    record = policy[D0R3_KEY]
+    metadata = {'authorization': 'OWNER_APPROVED_EXACT_54_R10_D0_R3',
+                'baseline_control_summary_sha256': D0R3_SUMMARY_SHA,
+                'baseline_control_differential_sha256': D0R3_PRIVATE_SHA,
+                'full_rows_sha256': D0R3_FULL_SHA,
+                'unregistered_rows_sha256': D0R3_ROWS_SHA,
+                'approved_manifest_sha256': D0R3_MANIFEST_SHA,
+                'golden_sha256': D0R3_GOLDEN_SHA,
+                'image': D0R3_TARGET}
+    need(isinstance(record, dict) and set(record) == set(metadata) | {'size', 'variants', 'context_rows'}
+         and all(record[k] == v for k, v in metadata.items()), 'd0r3_exact_receipt_binding')
+    need(policy['approved_manifest_sha256'] == D0R3_MANIFEST_SHA
+         and manifest['images'].get(D0R3_TARGET) == D0R3_GOLDEN_SHA
+         and policy['environment'] == manifest['environment']
+         and manifest['environment']['os'] == 'Darwin'
+         and manifest['environment']['architecture'] == 'arm64'
+         and manifest['environment']['browser'] == '134.0.6998.35'
+         and manifest['environment']['lock_sha256'] == 'babdde670654b8909982de4dde9db24a52f1ea0df7c742629d2d07238bb8353a',
+         'd0r3_exact_golden_environment')
+    need(isinstance(record['variants'], list) and len(record['variants']) == 54
+         and isinstance(record['context_rows'], list) and len(record['context_rows']) == 4,
+         'd0r3_exact_row_count')
+    rows = record['variants'] + record['context_rows']
+    diff = {'size_a': record['size'], 'size_b': record['size'], 'count': 58, 'rows': rows}
+    bounded(diff)
+    need(all(max(abs(a-b) for a,b in zip(row[2][:3], row[3][:3])) == 1
+             for row in record['variants']), 'd0r3_exact_one_level')
+    need(d0r3_full_match(diff) and d0r3_signature(diff, record['variants']) == D0R3_ROWS_SHA,
+         'd0r3_exact_row_digest')
+    return {D0R3_TARGET: {validated_row(row) for row in record['variants']}}
+
+
 def owner_map(policy,manifest):
-    if OWNER_EXCEPTION_KEY not in policy:return {}
+    if OWNER_EXCEPTION_KEY not in policy:
+        need(D0R3_KEY not in policy,'d0r3_prior_owner_exceptions_required')
+        return {}
     record=policy[OWNER_EXCEPTION_KEY]
     need(record==owner_exception_record(),'owner_exception_exact_scope')
     need(policy['control_receipts'].get('supplemental')==OWNER_SUPPLEMENTAL_SHA,'owner_exception_failed_canonical_receipt_binding')
@@ -136,6 +196,7 @@ def owner_map(policy,manifest):
         need(len(keys)==len(rows),'owner_exception_duplicate')
         values[name]=keys
     need(sum(map(len,values.values()))==10,'owner_exception_exact_count')
+    values.update(d0r3_owner_map(policy,manifest))
     return values
 
 def rounding_rule():
@@ -203,10 +264,11 @@ def validate_policy(policy,manifest,reference_sha):
 def evaluate_full(name,diff,direct,shared,exceptions,rounding=False,pairs=False):
     rows=bounded(diff)
     shared_used=0;owner_used=0;rounding_used=0;pair_used=0
+    d0r3_granted = name != D0R3_TARGET or not exceptions.get(name) or d0r3_full_match(diff)
     for row in rows:
         key=validated_row(row)
         if key in direct.get(name,set()):continue
-        if key in exceptions.get(name,set()):
+        if d0r3_granted and key in exceptions.get(name,set()):
             owner_used+=1;continue
         if header(name,row) and group(name,row) in shared:
             shared_used+=1;continue
