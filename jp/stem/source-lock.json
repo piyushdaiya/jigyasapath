@@ -102,13 +102,13 @@
     "docs/JP-P3-R32-R6-D.md": "4a64d0fc90e1f76aaffa1acca3418f4bbed502304fa4ac5b247967cd30d2e809",
     "tools/qualify-r6d.sh": "4a1fe4bb66cff8f3ce9652d6e70992ebe2ba2cb36abc42fc7136a086ae20909f",
     "tests/r6d/test_browser.py": "4bf9aa2e7a29a097cb6eefc574e62fa5b698fbd3ce51755fb0682f78083c7332",
-    "jp/stem/tests/test_r6d_tutor.py": "1a563a330ebffae16124f13964f48432312e1a362c7e325d3ec2ed8bad8d4369",
+    "jp/stem/tests/test_r6d_tutor.py": "59472148c203442c852319cea225e8a7e8c63832fb84c5adc9de415fd18a367f",
     "jp/stem/pilot_r6d/tutor.py": "c76b475a43eb9c5eecba18568a9e857689fd8b61415a5f700ad73a3aa720bf7d",
     "jp/stem/pilot_r6d/__init__.py": "6d0292e47fad8854e8e01b8a0d2b7de7a8f335994946d37c242d61dee740e6f8",
     "jp/stem/pilot_r6d/proof.py": "67937596c42590578924c2fcdb8cdb1fca3ff582a2bc4433d5dc1cdf79e52db3",
     "jp/stem/pilot_r6d/__main__.py": "fcb55e8b35803f8f24c7281cff677b7ca60ac92d94f9befeacb157468db4ce25",
     "jp/stem/pilot_r6d/server.py": "6e8bf81ea9e14619b6de990d2bc4db635f72b7e048dbac83103c47fdcde67ec8",
-    "jp/stem/pilot_r6d/gateway.py": "9ae4a9145dfc28ec04eb0037621ff2cdc0b3f9b541a221a355314570579e0fa0"
+    "jp/stem/pilot_r6d/gateway.py": "738a72194c3af8ef31792c678e6be862eed559a836db89a7a86076974937580c"
   },
   "visual_policy": {
     "schema": "jp-r3-canonical-raster-variants-v1",

@@ -11,7 +11,7 @@ from .proof import unique
 TASK = '/v1/tasks/stem.explain'
 MODEL = 'dhir-5b-q8'
 WEIGHTS = '864d24e8572c5d781272d740ca9f6b4e56343f496dc59442a44508ebcb8d1945'
-RUNTIME = '3516abebdb52a4926bd86806104232ea40aa04fb50be98e2c51b9c45b01f9f83'
+RUNTIME = '119fa78ad19fbfc66c2932c6c369e2493a3edb7a7b2da6f44b7754f29ad4428e'
 LIMIT = 16384
 
 
