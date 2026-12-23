@@ -111,6 +111,20 @@ class GatewayTests(TestCase):
             with mock.patch.object(Gateway,'request',return_value=bad):
                 with self.assertRaises(GatewayHold):self.g.complete(input_for(request()))
 
+    def test_exact_tls_runtime_pin(self):
+        old = '3516abebdb52a4926bd86806104232ea40aa04fb50be98e2c51b9c45b01f9f83'
+        current = '119fa78ad19fbfc66c2932c6c369e2493a3edb7a7b2da6f44b7754f29ad4428e'
+        self.assertEqual(RUNTIME, current)
+        with mock.patch.object(Gateway, 'request', return_value=meta()):
+            self.g.admit()
+            self.assertEqual(self.g.complete(input_for(request()))['runtime_sha256'], current)
+        stale = meta() | {'runtime_sha256': old}
+        with mock.patch.object(Gateway, 'request', return_value=stale):
+            with self.assertRaisesRegex(GatewayHold, '^model_identity$'):
+                self.g.admit()
+            with self.assertRaisesRegex(GatewayHold, '^model_identity$'):
+                self.g.complete(input_for(request()))
+
     @mock.patch('pilot_r6d.gateway.http.client.HTTPSConnection')
     def test_transport_payload_and_denials(self,connection):
         conn=connection.return_value
