@@ -1,6 +1,6 @@
 # Roadmap
 
-**Effective scope alignment: 2026-12-17.** The [POC scope](docs/POC-SCOPE.md) is the authoritative product objective and acceptance contract. Planning targets are not release claims. Deliver coherent working increments; no supporting platform milestone is a substitute for proving the AI tutor.
+**Effective scope alignment: 2026-12-17; status and owner-approved pause updated 2026-12-26.** The [POC scope](docs/POC-SCOPE.md) is the authoritative product objective and acceptance contract. Planning targets are not release claims. Deliver coherent working increments; no supporting platform milestone is a substitute for proving the AI tutor.
 
 ## Completed engineering foundation
 
@@ -16,11 +16,17 @@
 
 R6-C is a qualified local/synthetic reference and security contract, not the intended deployed topology. The previously proposed homelab application-origin rollout is superseded; keep its evidence, but do not launch it.
 
+## Showcase checkpoint — 2026-12-26
+
+The public PWA and presentation kit are ready for sharing; further project development is paused at the owner's direction pending feedback. See [public showcase status](docs/POC-SHOWCASE.md). The R6-D3 R10-D1 paired source and exact runtime pin / raster evidence were qualified and [PR #14](https://github.com/piyushdaiya/jigyasapath/pull/14) was merged at `ca338ef3424ec4000f3b76736f19ac3aeddebf02`; the [application quality](https://github.com/piyushdaiya/jigyasapath/actions/runs/51214006397) and [CodeQL](https://github.com/piyushdaiya/jigyasapath/actions/runs/51214006485) main workflows passed. In the final bounded isolated Dhīr trial, the structured Marathi draft was rejected by exact algebraic verification; Hindi was not attempted. Cleanup and rollback passed. No verified bilingual answers, production admission or live educational inference are claimed.
+
+This pause changes the immediate activity to feedback collection, not the underlying educational acceptance contract or target architecture. Resume only after the owner reviews feedback and approves a narrowly scoped plan; reuse qualified artifacts and do not repeat previous platform work absent drift or evidence of a new requirement.
+
 ## Ordered remaining milestones
 
 | Milestone | Scope | Required exit evidence | Status |
 |---|---|---|---|
-| **JP-P3 R3.2 R6-D** | **Indian LLM POC Restoration, Dhīr Integration through the Existing AI Gateway & Verified Bilingual Generative Tutoring** | Verify exact model/runtime identity and applicable license; admit a dedicated JigyasaPath task through the existing gateway; show actual model calls and substantive validated Marathi and Hindi explanations through the existing student workflow. Keep solver/refusal paths, separate release-route accounting, gateway and other-client regression, security and latency evidence. | **Source candidate / live model and gateway qualification pending** |
+| **JP-P3 R3.2 R6-D** | **Indian LLM POC Restoration, Dhīr Integration through the Existing AI Gateway & Verified Bilingual Generative Tutoring** | Verify exact model/runtime identity and applicable license; admit a dedicated JigyasaPath task through the existing gateway; show actual model calls and substantive validated Marathi and Hindi explanations through the existing student workflow. Keep solver/refusal paths, separate release-route accounting, gateway and other-client regression, security and latency evidence. | **Paused / source qualified; verified bilingual generation and live Gateway admission HOLD** |
 | JP-P3 R3.2 R6-E | Bilingual generative tutoring, curriculum grounding, verification and novel-question evaluation | Fixed regression and genuinely novel cases, independent language-specific quality results, substantive model-output yield, correctness and unsupported/safety behavior; actual gateway evidence. Document limitations and residual risks. Formal independent teacher review pending unless actually performed. | Planned after R6-D |
 | JP-P3 R7 | Cloudflare-native application hosting and persistent managed identity | Build/qualify the Worker/PWA, durable application state and verified STEM runtime; exact private gateway service boundary; Access and RBAC parity; persistence/migration and failure tests; existing demo/learn routes unchanged until approved staging/activation. No homelab application server. | Planned after R6-E |
 | JP-P3 R8 | Protected hosted educational pilot and independent teacher validation | Explicit owner approval for protected staging (proposed `pilot.jigyasapath.org`); actual authenticated admin/student/Marathi teacher/Hindi teacher workflows, LLM inference and deny/rollback tests, latency and availability; independent bilingual teacher validation and privacy/content/licensing review before real learners; separate learn-domain cutover authorization. | Planned after R7 |
