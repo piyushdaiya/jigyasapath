@@ -10,17 +10,17 @@ JigyasaPath is an Indian-LLM-powered educational tutor in development. Its initi
 
 [Project website](https://jigyasapath.org/) · [POC scope and acceptance](docs/POC-SCOPE.md) · [Roadmap](ROADMAP.md) · [Architecture](ARCHITECTURE.md) · [Quality gates](docs/QUALITY_GATES.md) · [SonarQube Cloud](https://sonarcloud.io/project/overview?id=piyushdaiya_jigyasapath)
 
-## Project status — 2026-12-17
+## Project status — 2026-12-26
 
-Development POC; not an authorized educational release.
+**Public demonstration ready; development paused for showcase feedback.** This is a development POC, not an authorized educational release or a live bilingual AI tutor.
 
-- **Merged and technically qualified:** React PWA and offline demonstration; protected deterministic STEM tutor in Marathi and Hindi; independent language-specific teacher review; student enrollment, teacher registration and administration; synthetic managed identity and secure Unix-origin readiness (R6-C).
-- **Canonical engineering baseline:** [PR #11](https://github.com/piyushdaiya/jigyasapath/pull/11), merge commit [1a560567](https://github.com/piyushdaiya/jigyasapath/commit/1a560567ebe8c4774d40e1cc9223dae776edb7fd). Post-merge application and CodeQL workflows passed.
-- **Core gap:** the current private STEM tutor is deterministic and reports zero model calls. The retained [Indian LLM comparison](jp/stem/benchmark/COMPARATIVE-REPORT.md) identifies Dhīr 5B Q8 as the lightweight primary POC candidate and Dhīr Thinking as challenger, not an approved educational model. Actual LLM-powered tutoring through the existing AI Gateway remains pending.
-- **Deployment:** the historical public R3 demo is separately scoped. The protected hosted AI application is not activated; no new live domain, tunnel or gateway admission is authorized by the repository. Current live edge availability is not established by a source merge.
-- **Educational status:** formal independent Marathi and Hindi teacher validation is deferred for synthetic POC qualification, not waived for real learners. No Board endorsement, production release, or real student-data approval is claimed.
+- **Try the [public PWA](https://demo.jigyasapath.org/).** Demonstrate the Marathi/Hindi interface, original sample Standard 9 STEM content, guided offline tutor, linear-equation example, interactive force/mass experiment, practice, revision, planner and local progress. Prepared demonstrations are not live AI responses.
+- **Showcase kit:** presentation, guide and narrated screenshot walkthrough prepared for feedback on 2026-12-25. See [public showcase and private AI research status](docs/POC-SHOWCASE.md).
+- **Merged engineering baseline:** [PR #14](https://github.com/piyushdaiya/jigyasapath/pull/14), merge [ca338ef3](https://github.com/piyushdaiya/jigyasapath/commit/ca338ef3424ec4000f3b76736f19ac3aeddebf02). Reviewed paired runtime-pin alignment and an exact raster exception; local qualification and post-merge application quality and CodeQL passed. The deterministic STEM, enrollment, teacher and administration foundations are retained.
+- **Private Indian-LLM research:** Dhīr 5B Q8 remains the selected conditional candidate. The final isolated schema-constrained Marathi trial received HTTP 200 and generated a structured draft, but the exact math verifier rejected an invalid operation. No verified generated answer was released; the Hindi trial was not attempted. Cleanup and rollback were verified. This is a HOLD for bilingual verified generation, not a completed AI tutor.
+- **No live JigyasaPath production admission:** the public demonstration does not call the private model. The dedicated Gateway admission, protected hosted AI application and formal independent educator evaluation remain pending; no real learner data or Board endorsement is claimed.
 
-**Active deliverable:** JP-P3 R3.2 R6-D — Indian LLM POC Restoration, Dhīr Integration through the Existing AI Gateway & Verified Bilingual Generative Tutoring. See [R6-D candidate scope](docs/JP-P3-R32-R6-D.md). Actual admitted inference and educational qualification remain pending; hosting migration follows the AI and educational gates, as defined in [ROADMAP.md](ROADMAP.md).
+**Next step: gather feedback on the public showcase.** On owner-approved resumption, address the smallest evidence-backed remaining R6-D gap (verified model-generated algebraic steps in both languages and dedicated Gateway admission), then follow [ROADMAP.md](ROADMAP.md). Do not restart infrastructure qualification or change the public hosting path merely to present the showcase.
 
 ## Intended experience
 

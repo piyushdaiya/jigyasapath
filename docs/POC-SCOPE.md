@@ -1,12 +1,16 @@
 # Authoritative POC scope and acceptance contract
 
-**Last aligned: 2026-12-17.** See [ordered roadmap](../ROADMAP.md) and [current/target architecture](../ARCHITECTURE.md). This document records the owner-confirmed LLM-first direction, not a release or deployment authorization. The canonical project is `piyushdaiya/jigyasapath`; professional identity only.
+**Last aligned: 2026-12-17; owner-approved showcase pause recorded 2026-12-26.** See [ordered roadmap](../ROADMAP.md) and [current/target architecture](../ARCHITECTURE.md). This document records the owner-confirmed LLM-first direction, not a release or deployment authorization. The canonical project is `piyushdaiya/jigyasapath`; professional identity only.
 
 ## Product hypothesis
 
 JigyasaPath should demonstrate an Indian-LLM-powered, curriculum-grounded AI tutor that explains STEM in Marathi and Hindi for Maharashtra State Board learners. It should answer bounded Standard 9 synthetic questions, adapt explanations and offer hints and feedback. The deterministic solver is a correctness oracle and fallback, not the complete AI proposition. The initial content scope is the four qualified topic families: linear equations, motion, chemistry and biology, with original/authorized content and independent language-specific review.
 
 The POC proves useful *verified model generation*. A model request that is rejected or replaced with deterministic content is not a successful LLM educational response. An offline tutor, a login screen, a scanner pass or a deployed static app is not completion of this POC.
+
+## Current showcase boundary — 2026-12-26
+
+The owner approved a bounded isolated AI demonstration attempt instead of activating the shared Gateway, then approved pausing development and sharing the public showcase kit pending feedback. The [public showcase](POC-SHOWCASE.md) is a useful offline/interactive educational experience, not a completed LLM POC. In the final schema-constrained trial the Marathi model response was received but a mathematical step failed verification; no accepted generated answer was released and the Hindi call was not attempted. Cleanup and rollback passed. Shared-Gateway admission, protected hosted AI, verified bilingual generation and formal educator review remain on HOLD. This is a temporary pause in delivery, not a reduction of the acceptance criteria below. No real learner pilot or live activation is approved.
 
 ## Evidence at scope reset
 
@@ -22,7 +26,7 @@ The POC proves useful *verified model generation*. A model request that is rejec
 
 Qwen3 was slower; Sarvam-M and Sarvam-30B were partial/unsuccessful under tested settings; Param2 was not tested due to a model revision HOLD. Read the comparative report for complete dispositions and limitations. Latency includes failed attempts and is not educational accuracy. All 120 released hybrid answers were identical across the three completed configurations after whitespace normalization, so the historical hybrid result did not demonstrate a distinct accepted model explanation. The report documents factual errors and does not establish a complete accuracy score or production licensing.
 
-- **Next:** R6-D must restore meaningful Indian LLM generation using Dhīr Q8 through the existing AI Gateway, then R6-E must evaluate it. Do not re-run the full seven-model matrix without evidence of a need; reuse exact already admitted artifacts and reverify model provenance, current availability, runtime, applicable license and resource constraints. Changing the primary model requires an explicit evidence-backed owner decision.
+- **After owner-approved resumption:** R6-D must restore meaningful Indian LLM generation using Dhīr Q8 through the existing AI Gateway, then R6-E must evaluate it. Do not re-run the full seven-model matrix without evidence of a need; reuse exact already admitted artifacts and reverify model provenance, current availability, runtime, applicable license and resource constraints. Changing the primary model requires an explicit evidence-backed owner decision.
 
 ## Included in the POC
 
